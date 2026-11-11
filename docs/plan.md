@@ -32,7 +32,7 @@ Every AI feature runs on an open-weight model hosted in the lab, never a cloud A
 
 Week 2 picks the model: test two or three open-weight models on our own tool-calling tasks. In November 2026 reviews, Qwen3 and Gemma models were the most common recommendations, but those reviews disagree, so our test decides.
 
-**Open question that blocks the lab build:** does the shared workstation have a GPU, and how much video memory?
+**GPU (confirmed 2026-11-10):** the shared workstation has an NVIDIA RTX 3070 with 8 GB of video memory. That fits models of about 7–8 billion parameters at 4-bit precision, so the Week 2 test compares small models only.
 
 ## Projects
 
@@ -59,7 +59,7 @@ Week 2 picks the model: test two or three open-weight models on our own tool-cal
 
 ## Week by week
 
-Weekly rhythm: one two-hour build session on a fixed day and a short written update in the repo. From Week 3, add a one-hour teaching swap.
+Weekly rhythm: a two-hour build session every Tuesday, a second session on the weekend (Friday, Saturday, or Sunday, day not fixed yet), and a short written update in the repo. From Week 3, add a one-hour teaching swap.
 
 | Week | Dates | Oscar | Emmanuel | Together |
 |---|---|---|---|---|
@@ -93,4 +93,6 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-GPU and video memory on the shared workstation, Oscar's agreement and weekly time, lab budget, whether the repo goes public, and the next BSides LA date.
+Which weekend day is the second session, Oscar's confirmation of ADRs 0001 and 0002, a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), confirming the workstation's owner agrees to erase both drives for Proxmox, and the next BSides LA date.
+
+Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.

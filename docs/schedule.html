@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honeypot Cheerios Schedule</title>
+<!-- Gantt chart of docs/plan.md. Keep the TASKS and CHECKPOINTS lists below in step with the plan. -->
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --band: rgba(137, 135, 129, 0.12);
+    --oscar: #2a78d6;
+    --emmanuel: #eb6834;
+    --together: #1baf7a;
+    --tip-bg: #0b0b0b;
+    --tip-ink: #f0efec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #f0efec;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --band: rgba(137, 135, 129, 0.14);
+      --oscar: #3987e5;
+      --emmanuel: #d95926;
+      --together: #199e70;
+      --tip-bg: #f0efec;
+      --tip-ink: #0b0b0b;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --band: rgba(137, 135, 129, 0.14);
+    --oscar: #3987e5;
+    --emmanuel: #d95926;
+    --together: #199e70;
+    --tip-bg: #f0efec;
+    --tip-ink: #0b0b0b;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+  .lede { color: var(--ink-2); margin: 0 0 20px; max-width: 70ch; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .stat .k { color: var(--ink-2); font-size: 13px; }
+  .stat .v { font-size: 20px; font-weight: 600; }
+  .stat .s { color: var(--muted); font-size: 13px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .sw.diamond { width: 10px; height: 10px; border-radius: 1px; transform: rotate(45deg); background: var(--ink); }
+  .sw.today { width: 2px; height: 14px; border-radius: 0; background: var(--ink); }
+  .sw.band { background: repeating-linear-gradient(45deg, var(--band) 0 3px, transparent 3px 6px); border: 1px solid var(--grid); }
+
+  .scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .gantt { min-width: 1000px; position: relative; padding-bottom: 22px; }
+  .row { display: grid; grid-template-columns: 370px 1fr; align-items: center; min-height: 30px; }
+  .label {
+    position: sticky; left: 0; z-index: 2; background: var(--surface);
+    padding: 4px 12px 4px 0; font-size: 13px; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .label .who { color: var(--ink-2); font-weight: 600; }
+  .row.phase .label { font-weight: 650; font-size: 13px; color: var(--ink); padding-top: 12px; }
+  .row.phase .track { border-bottom: 1px solid var(--grid); align-self: end; height: 1px; }
+  .track { position: relative; height: 30px; }
+  .head .track { height: 40px; }
+  .wk { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); padding: 2px 4px; font-size: 11px; line-height: 1.3; color: var(--muted); overflow: hidden; white-space: nowrap; }
+  .wk b { display: block; color: var(--ink-2); font-weight: 600; }
+  .head .label { color: var(--muted); font-size: 12px; align-self: end; }
+
+  .overlay { position: absolute; top: 0; bottom: 0; right: 0; pointer-events: none; }
+  .vline { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid); }
+  .vline.cp { border-left: 1px dashed var(--axis); }
+  .vline.today { border-left: 2px solid var(--ink); }
+  .vline.today span { position: absolute; bottom: 0; left: 4px; font-size: 11px; font-weight: 600; color: var(--ink); background: var(--surface); padding: 0 3px; white-space: nowrap; }
+  .breakband { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--band) 0 3px, transparent 3px 6px); }
+  .breakband span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-90deg); font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+  .bar {
+    position: absolute; top: 8px; height: 14px; border-radius: 4px; border: 0; padding: 0; margin: 0;
+    cursor: pointer; box-shadow: 0 0 0 2px var(--surface);
+  }
+  .bar::before { content: ""; position: absolute; inset: -8px -2px; }
+  .bar:hover, .bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .bar.oscar { background: var(--oscar); }
+  .bar.emmanuel { background: var(--emmanuel); }
+  .bar.together { background: var(--together); }
+
+  .cp-mark {
+    position: absolute; top: 9px; width: 12px; height: 12px; margin-left: -6px; border: 0; padding: 0;
+    background: var(--ink); transform: rotate(45deg); border-radius: 1px; cursor: pointer;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .cp-mark::before { content: ""; position: absolute; inset: -8px; }
+  .cp-mark:hover, .cp-mark:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .cp-text { position: absolute; top: 7px; margin-left: 12px; font-size: 12px; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+
+  #tip {
+    position: fixed; z-index: 10; max-width: 300px; pointer-events: none;
+    background: var(--tip-bg); color: var(--tip-ink); border-radius: 8px; padding: 8px 10px;
+    font-size: 13px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,.2); opacity: 0; transition: opacity .1s;
+  }
+  #tip.on { opacity: 1; }
+  #tip .t { font-weight: 600; }
+  #tip .m { opacity: .75; }
+
+  details { margin-top: 20px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .tablewrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
+  .note code { font-size: 12px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 22px; }
+    .row { grid-template-columns: 220px 1fr; }
+    .gantt { min-width: 860px; }
+  }
+  @media (forced-colors: active) {
+    .bar, .cp-mark { forced-color-adjust: none; border: 1px solid CanvasText; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Honeypot Cheerios schedule</h1>
+  <p class="lede">Six security projects in a mock clinic lab, from kickoff on November 10, 2026 to publishing on February 21, 2027. Build sessions are every Tuesday, plus one weekend day still to be picked. This is a proposal until Emmanuel and Oscar both agree to it. Source: <code>docs/plan.md</code>.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <ul class="legend" aria-label="Legend">
+      <li><span class="sw" style="background:var(--oscar)"></span>Oscar leads</li>
+      <li><span class="sw" style="background:var(--emmanuel)"></span>Emmanuel leads</li>
+      <li><span class="sw" style="background:var(--together)"></span>Together</li>
+      <li><span class="sw diamond"></span>Checkpoint</li>
+      <li><span class="sw today"></span>Today</li>
+      <li><span class="sw band"></span>Holiday break</li>
+    </ul>
+    <div class="scroller">
+      <div class="gantt" id="gantt" role="img" aria-label="Gantt chart of the twelve-week plan. The same data is in the table below."></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Table view</summary>
+    <div class="tablewrap"><table id="table"></table></div>
+  </details>
+
+  <p class="note">Hover over or tab to any bar for details. Dates assume Week 1 starts Monday, November 16, 2026. If the start moves, every date shifts by the same amount.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+// ---- Data, from docs/plan.md ----
+const WEEKS = [
+  ["W0", "Kickoff", "2026-11-10", "2026-11-15"],
+  ["W1", "Nov 16", "2026-11-16", "2026-11-22"],
+  ["W2", "Nov 23", "2026-11-23", "2026-11-29"],
+  ["W3", "Nov 30", "2026-11-30", "2026-12-06"],
+  ["W4", "Dec 7", "2026-12-07", "2026-12-13"],
+  ["W5", "Dec 14", "2026-12-14", "2026-12-20"],
+  ["Break", "Dec 21", "2026-12-21", "2027-01-03"],
+  ["W6", "Jan 4", "2027-01-04", "2027-01-10"],
+  ["W7", "Jan 11", "2027-01-11", "2027-01-17"],
+  ["W8", "Jan 18", "2027-01-18", "2027-01-24"],
+  ["W9", "Jan 25", "2027-01-25", "2027-01-31"],
+  ["W10", "Feb 1", "2027-02-01", "2027-02-07"],
+  ["W11", "Feb 8", "2027-02-08", "2027-02-14"],
+  ["W12", "Feb 15", "2027-02-15", "2027-02-21"],
+];
+
+// [phase, owner, task, start, end (inclusive)]
+const TASKS = [
+  ["Week 0: Kickoff", "together", "Agree on scope, time, hardware", "2026-11-10", "2026-11-15"],
+  ["Lab build", "oscar", "Proxmox, isolated networks, firewall VM", "2026-11-16", "2026-11-22"],
+  ["Lab build", "emmanuel", "CI with secret scanning; portal skeleton", "2026-11-16", "2026-11-22"],
+  ["Lab build", "oscar", "Domain controller, Windows client, Entra ID, GPU", "2026-11-23", "2026-11-29"],
+  ["Lab build", "emmanuel", "Juice Shop, Terraform/Ansible, model server and proxy", "2026-11-23", "2026-11-29"],
+  ["Lab build", "together", "Wazuh and Nessus; clean snapshot", "2026-11-23", "2026-11-29"],
+  ["1. Vulnerability management", "oscar", "Nessus scans, patching, fix deadlines", "2026-11-30", "2026-12-20"],
+  ["1. Vulnerability management", "emmanuel", "Code scanning; findings dashboard with model explanations", "2026-11-30", "2026-12-20"],
+  ["2. Logging and detection", "oscar", "Firewall and Windows logs; ATT&CK detection rules", "2026-11-30", "2026-12-20"],
+  ["2. Logging and detection", "emmanuel", "Portal security events; Slack alerts with triage notes", "2026-11-30", "2026-12-20"],
+  ["2. Logging and detection", "together", "Draft write-ups 1 and 2", "2026-12-14", "2026-12-20"],
+  ["3. Purple team", "oscar", "Harden, attack, then fix Active Directory", "2027-01-04", "2027-01-17"],
+  ["3. Purple team", "emmanuel", "Attack and fix the portal, Juice Shop, model API", "2027-01-04", "2027-01-17"],
+  ["3. Purple team", "together", "Check what Wazuh caught; draft write-up 3", "2027-01-04", "2027-01-17"],
+  ["4. Identity and access", "oscar", "Joiner/mover/leaver, conditional access, MFA", "2027-01-11", "2027-01-24"],
+  ["4. Identity and access", "emmanuel", "Graph report; portal login through Entra ID", "2027-01-18", "2027-01-24"],
+  ["4. Identity and access", "together", "Draft write-up 4", "2027-01-18", "2027-01-24"],
+  ["5. AI helpdesk agent", "oscar", "Agent permission policy", "2027-01-25", "2027-01-31"],
+  ["5. AI helpdesk agent", "emmanuel", "Build the agent, then red-team it", "2027-01-25", "2027-02-07"],
+  ["5. AI helpdesk agent", "together", "Review first runs; draft write-up 5", "2027-01-25", "2027-02-07"],
+  ["6. HIPAA and ransomware", "oscar", "HIPAA risk assessment; backup restore test", "2027-02-01", "2027-02-14"],
+  ["6. HIPAA and ransomware", "emmanuel", "Threat model, deploy check, ASVS review", "2027-02-08", "2027-02-14"],
+  ["6. HIPAA and ransomware", "together", "Ransomware tabletop; draft write-up 6", "2027-02-08", "2027-02-14"],
+  ["Publish", "together", "Finish write-ups, clean repo, propose a talk", "2027-02-15", "2027-02-21"],
+];
+
+const CHECKPOINTS = [
+  ["0", "Kickoff", "2026-11-15", "Both agree on scope, weekly time, hardware, and repo visibility"],
+  ["1", "Lab baseline", "2026-11-29", "Isolated networks; CI green; model server only through the proxy; clean snapshot"],
+  ["2", "Foundations", "2026-12-20", "A rescan shows fixes; a test alert reaches Slack; write-ups 1–2 drafted"],
+  ["3", "Attack and identity", "2027-01-24", "Purple-team findings fixed or tracked; identity report runs; write-ups 3–4 drafted"],
+  ["4", "Agent and resilience", "2027-02-14", "Agent red-team report; backup restored; tabletop run; write-ups 5–6 drafted"],
+  ["5", "Published", "2027-02-21", "Write-ups and repo in their agreed final state"],
+];
+
+const OWNER = { oscar: "Oscar", emmanuel: "Emmanuel", together: "Together" };
+
+// ---- Date helpers (UTC so time zones never shift a bar) ----
+const DAY = 86400000;
+const d = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+const START = d("2026-11-10");
+const END = d("2027-02-24");                  // exclusive; two spare days keep the last checkpoint on screen
+const pct = t => ((t - START) / (END - START)) * 100;
+const fmt = s => new Date(d(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const span = (a, b) => `${fmt(a)} – ${fmt(b)}`;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+const now = new Date();
+const TODAY = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+
+// ---- Headline numbers ----
+function currentWeek() {
+  if (TODAY < START) return "Not started";
+  for (const [w, , a, b] of WEEKS) if (TODAY >= d(a) && TODAY <= d(b)) return w === "Break" ? "Holiday break" : (w === "W0" ? "Week 0" : "Week " + w.slice(1));
+  return "Finished";
+}
+const nextCp = CHECKPOINTS.find(c => d(c[2]) >= TODAY);
+const daysLeft = nextCp ? Math.round((d(nextCp[2]) - TODAY) / DAY) : 0;
+const stats = [
+  ["Current week", currentWeek(), "Session every Tuesday"],
+  ["Next checkpoint", nextCp ? `${nextCp[0]} · ${nextCp[1]}` : "All done", nextCp ? `${fmt(nextCp[2])}, ${daysLeft === 0 ? "today" : daysLeft + (daysLeft === 1 ? " day" : " days") + " away"}` : ""],
+  ["Projects", "6", "Over 12 build weeks"],
+  ["Checkpoints passed", String(CHECKPOINTS.filter(c => d(c[2]) < TODAY).length) + " of 6", "Updated by date, not by sign-off"],
+];
+const statsEl = document.getElementById("stats");
+for (const [k, v, s] of stats) statsEl.append(el("div", "stat", `<div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div>`));
+
+// ---- Chart ----
+const g = document.getElementById("gantt");
+
+// Week header
+const head = el("div", "row head");
+head.append(el("div", "label", "Week"));
+const headTrack = el("div", "track");
+for (const [w, sub, a, b] of WEEKS) {
+  const c = el("div", "wk", `<b>${w}</b>${sub}`);
+  c.style.left = pct(d(a)) + "%";
+  c.style.width = (pct(d(b) + DAY) - pct(d(a))) + "%";
+  headTrack.append(c);
+}
+head.append(headTrack);
+g.append(head);
+
+// Checkpoint row
+const cpRow = el("div", "row");
+cpRow.append(el("div", "label", "<span class='who'>Checkpoints</span>"));
+const cpTrack = el("div", "track");
+for (const c of CHECKPOINTS) {
+  const m = el("button", "cp-mark");
+  m.style.left = pct(d(c[2]) + DAY) + "%";
+  m.setAttribute("aria-label", `Checkpoint ${c[0]}, ${c[1]}, ${fmt(c[2])}: ${c[3]}`);
+  m.dataset.tip = `<div class="t">Checkpoint ${c[0]}: ${c[1]}</div><div class="m">${fmt(c[2])}</div><div>Done when: ${c[3]}</div>`;
+  cpTrack.append(m);
+}
+cpRow.append(cpTrack);
+g.append(cpRow);
+
+// Task rows grouped by phase
+let lastPhase = null;
+for (const [phase, owner, task, a, b] of TASKS) {
+  if (phase !== lastPhase) {
+    const p = el("div", "row phase");
+    p.append(el("div", "label", phase), el("div", "track"));
+    g.append(p);
+    lastPhase = phase;
+  }
+  const r = el("div", "row");
+  const lab = el("div", "label", `<span class="who">${OWNER[owner]}:</span> ${task}`);
+  lab.title = `${OWNER[owner]}: ${task}`;
+  const t = el("div", "track");
+  const bar = el("button", "bar " + owner);
+  bar.style.left = pct(d(a)) + "%";
+  bar.style.width = `calc(${pct(d(b) + DAY) - pct(d(a))}% - 2px)`;
+  bar.setAttribute("aria-label", `${OWNER[owner]}: ${task}, ${span(a, b)}`);
+  bar.dataset.tip = `<div class="t">${task}</div><div class="m">${OWNER[owner]} · ${phase}</div><div>${span(a, b)}</div>`;
+  t.append(bar);
+  r.append(lab, t);
+  g.append(r);
+}
+
+// Overlay: break band, checkpoint lines, today line. Positioned over the track column only.
+const overlay = el("div", "overlay");
+function placeOverlay() {
+  const labelW = g.querySelector(".label").getBoundingClientRect().width;
+  overlay.style.left = labelW + "px";
+}
+const brk = WEEKS.find(w => w[0] === "Break");
+const band = el("div", "breakband", "<span>Holiday break</span>");
+band.style.left = pct(d(brk[2])) + "%";
+band.style.width = (pct(d(brk[3]) + DAY) - pct(d(brk[2]))) + "%";
+band.style.top = "40px";
+overlay.append(band);
+for (const c of CHECKPOINTS) {
+  const v = el("div", "vline cp");
+  v.style.left = pct(d(c[2]) + DAY) + "%";
+  v.style.top = "40px";
+  overlay.append(v);
+}
+if (TODAY >= START && TODAY < END) {
+  const v = el("div", "vline today", "<span>Today</span>");
+  v.style.left = pct(TODAY + DAY / 2) + "%";
+  v.style.top = "40px";
+  overlay.append(v);
+}
+g.append(overlay);
+placeOverlay();
+addEventListener("resize", placeOverlay);
+
+// ---- Tooltip ----
+const tip = document.getElementById("tip");
+function show(target, x, y) {
+  tip.innerHTML = target.dataset.tip;
+  tip.classList.add("on");
+  const r = tip.getBoundingClientRect();
+  let left = x + 12, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 12;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(8, top) + "px";
+}
+const hide = () => tip.classList.remove("on");
+g.addEventListener("pointermove", e => { const t = e.target.closest("[data-tip]"); t ? show(t, e.clientX, e.clientY) : hide(); });
+g.addEventListener("pointerleave", hide);
+g.addEventListener("focusin", e => { const t = e.target.closest("[data-tip]"); if (!t) return; const r = t.getBoundingClientRect(); show(t, r.left + r.width / 2, r.bottom); });
+g.addEventListener("focusout", hide);
+addEventListener("scroll", hide, { passive: true });
+
+// ---- Table view ----
+const table = document.getElementById("table");
+table.innerHTML = "<thead><tr><th>Phase</th><th>Who</th><th>Task</th><th>Dates</th></tr></thead>";
+const tb = el("tbody");
+for (const [phase, owner, task, a, b] of TASKS) {
+  const tr = el("tr");
+  tr.innerHTML = `<td>${phase}</td><td>${OWNER[owner]}</td><td>${task}</td><td class="num">${span(a, b)}</td>`;
+  tb.append(tr);
+}
+for (const c of CHECKPOINTS) {
+  const tr = el("tr");
+  tr.innerHTML = `<td>Checkpoint ${c[0]}</td><td>Both</td><td>${c[1]}: ${c[3]}</td><td class="num">${fmt(c[2])}</td>`;
+  tb.append(tr);
+}
+table.append(tb);
+</script>
+</body>
+</html>
