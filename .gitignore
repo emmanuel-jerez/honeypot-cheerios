@@ -1,0 +1,64 @@
+# Secrets: commit only .env.example with placeholders
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+
+# Agent settings that are personal to one machine
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+
+# Node (frontend tooling, if any)
+node_modules/
+
+# Terraform: state holds credentials and addresses
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Ansible
+*.retry
+
+# Lab artifacts: large or sensitive
+*.iso
+*.qcow2
+*.vmdk
+*.ova
+*.img
+*.pcap
+*.pcapng
+
+# Model weights: record name and SHA-256 in the approved-model list instead
+models/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
