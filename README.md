@@ -4,11 +4,11 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-11-10: Week 0, kickoff.** Nothing is built yet. The plan, the first two decision records, and the hardware check are done. Checkpoint 0 is due **Saturday, November 15**, and Week 1 starts on **Monday, November 16**.
+**As of 2026-11-18: Week 1, lab build.** Proxmox VE is installed on the shared workstation and is on the network at its current site. No lab networks or VMs exist yet. The Checkpoint 0 list below was last updated on November 10.
 
 | | |
 |---|---|
-| **Phase** | Week 0 of 12: kickoff and agreement |
+| **Phase** | Week 1 of 12: lab build |
 | **Next checkpoint** | 0, Kickoff, on Nov 15: both agree on scope, weekly time, hardware, and repo visibility |
 | **Sessions** | Every Tuesday, plus one weekend day (Friday, Saturday, or Sunday, not picked yet) |
 | **Repo** | Private, with access for Emmanuel and Oscar only; revisit before publishing in Week 12 |
@@ -32,6 +32,20 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [ ] Decide on a RAM upgrade and the lab budget
 - [ ] The machine's owner agrees to erase both drives for Proxmox
 - [ ] Both agree to the full plan
+
+### Week 1 (Nov 16–22): lab build
+
+**Done**
+
+- [x] Proxmox VE 9.2 installed on a 256 GB NVMe SSD and fully updated on November 18 (Emmanuel and Oscar). The first drive was faulty; the install succeeded on its replacement
+- [x] Host connected by cable to the network at its current site, with an address from DHCP
+- [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
+
+**Still open**
+
+- [ ] Isolated lab networks and the firewall VM (Oscar)
+- [ ] CI with gitleaks, Bandit, Semgrep, and pip-audit (Emmanuel)
+- [ ] Django portal skeleton with Synthea data (Emmanuel)
 
 ### Checkpoints
 
@@ -120,8 +134,8 @@ flowchart LR
 | CPU | AMD Ryzen 7 3700X, 8 cores / 16 threads | ✅ Yes |
 | GPU | NVIDIA RTX 3070, 8 GB video memory | ✅ For models up to about 8 billion parameters |
 | RAM | 16 GB, with 2 of 4 slots free | ❌ Needs 32–64 GB to run the whole lab at once |
-| Storage | 1 TB NVMe, plus a 500 GB USB SSD | ✅ The USB SSD can hold backups |
-| Network | Wired gigabit port (currently unused) | ⚠️ Needs a cable; Proxmox can't bridge over Wi-Fi |
+| Storage | One 256 GB NVMe SSD: about 141 GB for VM disks and 59 GB free for ISO images and backups | ⚠️ Tight for the whole lab. The 1 TB NVMe and 500 GB USB SSD from the first inventory are not connected |
+| Network | Wired gigabit port, connected at 1 Gbit/s | ✅ Yes. Wi-Fi is off; Proxmox can't bridge over it |
 
 ## Who does what
 
