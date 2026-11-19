@@ -14,7 +14,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 | **Repo** | Private, with access for Emmanuel and Oscar only; revisit before publishing in Week 12 |
 | **Biggest risk** | The lab machine has 16 GB of RAM; the full lab needs about 25–40 GB |
 
-### Checkpoint 0: 6 of 11 done
+### Checkpoint 0: 7 of 11 done
 
 **Done**
 
@@ -24,10 +24,10 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Lab machine inventoried: it has a GPU with 8 GB of video memory
 - [x] Weekly sessions set: Tuesdays plus one weekend day
 - [x] Repo visibility set: private
+- [x] Oscar confirmed ADR 0001 and ADR 0002
 
 **Still open**
 
-- [ ] Oscar reads and confirms ADR 0001 and ADR 0002
 - [ ] Pick the weekend session day
 - [ ] Decide on a RAM upgrade and the lab budget
 - [ ] The machine's owner agrees to erase both drives for Proxmox
@@ -164,6 +164,7 @@ flowchart LR
 | [docs/plan.md](docs/plan.md) | Plan, owners, schedule, checkpoints |
 | [docs/schedule.html](docs/schedule.html) | Interactive Gantt chart of the plan |
 | [docs/adr/](docs/adr/README.md) | Decision records |
+| [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions, starting with the OPNsense firewall VM |
 
 Lab code, detection rules, the portal, and write-ups will be added as the projects start.
 
