@@ -17,7 +17,7 @@ The plan called for CI with secret and code scanning before any portal code. The
 
 ## Decision
 
-- **One check:** `scripts/check.sh` is what "the checks pass" means. It needs no secrets or special privileges, checks the whole working tree, stays quiet on success, and never fixes files. It runs gitleaks and Semgrep from the start, with Semgrep's rules pinned in the repository so the check works offline. Bandit, mypy, tests, svelte-check, ESLint, Prettier, and the generated-client check join as their code arrives. It takes the machine's `suite-slot` where that is installed and runs directly where it isn't.
+- **One check:** `scripts/check.sh` is what "the checks pass" means. It needs no secrets or special privileges, checks every tracked file and every new file Git doesn't ignore, stays quiet on success, and never fixes files. It runs gitleaks and Semgrep from the start, with Semgrep's rules fetched at setup from a pinned commit into an ignored folder so the check works offline. They are never committed, because their license doesn't allow distributing them and the repository may become public. Bandit, mypy, tests, svelte-check, ESLint, Prettier, and the generated-client check join as their code arrives. It takes the machine's `suite-slot` where that is installed and runs directly where it isn't.
 - **Before a commit:** a tracked hook scans staged changes for secrets, then runs the check.
 - **Before a push:** a tracked hook scans the full Git history for secrets, then builds and smoke-tests the app once there is one.
 - **Setup:** one script turns the hooks on in a clone and reports missing tools. Tool versions are pinned, and downloaded tools are verified by checksum.
@@ -41,4 +41,5 @@ The repository becomes public or its plan gains rulesets, the check takes more t
 ## Sources
 
 - GitHub: [about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+- Semgrep: [rules license](https://semgrep.dev/legal/rules-license)
 - Git: [hooks](https://git-scm.com/docs/githooks)
