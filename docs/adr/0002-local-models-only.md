@@ -1,6 +1,6 @@
 # 0002. Local models only for AI features
 
-- Status: Proposed by Emmanuel; Oscar to confirm
+- Status: Accepted. Proposed by Emmanuel, confirmed by Oscar (recorded 2026-11-18)
 - Date: 2026-11-10
 
 ## Context

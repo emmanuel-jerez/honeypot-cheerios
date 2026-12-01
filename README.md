@@ -4,12 +4,12 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-11-18: Week 1, lab build.** Proxmox VE is installed on the shared workstation and is on the network at its current site. No lab networks or VMs exist yet. The Checkpoint 0 list below was last updated on November 10.
+**As of 2026-12-01: behind schedule.** The plan puts this week in Week 3, but the last recorded work is Week 1. Build status below is as recorded on November 18: Proxmox VE is installed on the shared workstation and on the network at its current site, with no lab networks or VMs yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
-| **Phase** | Week 1 of 12: lab build |
-| **Next checkpoint** | 0, Kickoff, on Nov 15: both agree on scope, weekly time, hardware, and repo visibility |
+| **Phase** | Lab build (Week 1 work still open) |
+| **Next checkpoint** | 0, Kickoff: was due Nov 15, not signed off. Checkpoint 1 was due Nov 29 |
 | **Sessions** | Every Tuesday, plus one weekend day (Friday, Saturday, or Sunday, not picked yet) |
 | **Repo** | Private, with access for Emmanuel and Oscar only; revisit before publishing in Week 12 |
 | **Biggest risk** | The lab machine has 16 GB of RAM; the full lab needs about 25–40 GB |
@@ -51,8 +51,8 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 | # | Checkpoint | Date | Status |
 |---|---|---|---|
-| 0 | Kickoff | Nov 15, 2026 | 🟡 In progress |
-| 1 | Lab baseline | Nov 29, 2026 | ⚪ Not started |
+| 0 | Kickoff | Nov 15, 2026 | 🔴 Overdue, 7 of 11 done |
+| 1 | Lab baseline | Nov 29, 2026 | 🔴 Overdue |
 | 2 | Foundations (projects 1–2) | Dec 20, 2026 | ⚪ Not started |
 | 3 | Attack and identity (projects 3–4) | Jan 24, 2027 | ⚪ Not started |
 | 4 | Agent and resilience (projects 5–6) | Feb 14, 2027 | ⚪ Not started |
@@ -129,6 +129,8 @@ flowchart LR
 
 ### Lab hardware
 
+Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstation.md).
+
 | Part | What it has | Enough? |
 |---|---|---|
 | CPU | AMD Ryzen 7 3700X, 8 cores / 16 threads | ✅ Yes |
@@ -164,6 +166,7 @@ flowchart LR
 | [docs/plan.md](docs/plan.md) | Plan, owners, schedule, checkpoints |
 | [docs/schedule.html](docs/schedule.html) | Interactive Gantt chart of the plan |
 | [docs/adr/](docs/adr/README.md) | Decision records |
+| [docs/hardware/](docs/hardware/lab-workstation.md) | Lab machine parts, without identifiers |
 | [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions, starting with the OPNsense firewall VM |
 
 Lab code, detection rules, the portal, and write-ups will be added as the projects start.

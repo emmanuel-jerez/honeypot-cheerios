@@ -93,6 +93,6 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-Which weekend day is the second session, Oscar's confirmation of ADRs 0001 and 0002, a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), confirming the workstation's owner agrees to erase both drives for Proxmox, and the next BSides LA date.
+Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), and the next BSides LA date.
 
 Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.

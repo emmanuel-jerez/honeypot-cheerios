@@ -4,5 +4,5 @@ One record per decision: its date, context, the options that lost and why, and w
 
 | # | Decision | Status | Date |
 |---|---|---|---|
-| [0001](0001-proxmox-ve-hypervisor.md) | Proxmox VE as the lab hypervisor | Proposed by Emmanuel; Oscar to confirm | 2026-11-10 |
-| [0002](0002-local-models-only.md) | Local models only for AI features | Proposed by Emmanuel; Oscar to confirm | 2026-11-10 |
+| [0001](0001-proxmox-ve-hypervisor.md) | Proxmox VE as the lab hypervisor | Accepted 2026-11-17 | 2026-11-10 |
+| [0002](0002-local-models-only.md) | Local models only for AI features | Accepted (recorded 2026-11-18) | 2026-11-10 |
