@@ -35,7 +35,14 @@ In the Proxmox web interface: node `pve` → System → Network → Create → L
 - Leave the address empty, except `vmbr1`: give it `10.10.1.2/24` with no gateway, so the host can reach the OPNsense web interface.
 - Add a comment with the network name.
 
-Then click **Apply Configuration**. The host gets no address on the other four bridges, so traffic between lab networks has to pass through the firewall.
+Then click **Apply Configuration**. An empty address field only skips IPv4. Linux can still give each bridge an IPv6 link-local address (`fe80::`), which a lab machine could use to reach the host without passing through the firewall. The lab uses only IPv4, so turn IPv6 off on the host, as the Proxmox guide describes. Put this in `/etc/sysctl.d/disable-ipv6.conf`:
+
+```
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+```
+
+Apply it with `sysctl --system`, then check that `ip -6 addr` prints nothing. Check again after a reboot and after the first VM starts. With that done, the host has no address on the other four bridges, so traffic between lab networks has to pass through the firewall.
 
 ## 2. Download and verify the installer
 
@@ -117,11 +124,11 @@ Give the attacker network no internet access at all, because the same rule cover
 
 1. Take a Proxmox snapshot of the VM.
 2. Export the configuration from System → Configuration → Backups. It holds password hashes and keys, so it never goes into Git.
-3. When the first test VM exists, record the evidence: it can't reach another lab network, the site router, another device on the site network, or the Proxmox host at `10.10.1.2`. From the attacker network, also show that it can't reach the internet.
+3. When the first test VM exists, record the evidence: it can't reach another lab network, the site router, another device on the site network, or the Proxmox host at `10.10.1.2`. It also gets no reply from the host over IPv6: `ping -6 ff02::1%<interface>`, which asks every IPv6 device on that bridge to answer, must show no reply from the host's bridge MAC address. From the attacker network, also show that it can't reach the internet.
 
 ## Sources
 
 - OPNsense manual: [installation](https://docs.opnsense.org/manual/install.html), [virtual installs](https://docs.opnsense.org/manual/virtuals.html), [hardware sizing](https://docs.opnsense.org/manual/hardware.html)
-- Proxmox VE admin guide: [network configuration](https://pve.proxmox.com/pve-docs/chapter-sysadmin.html#sysadmin_network_configuration), [virtual machines](https://pve.proxmox.com/pve-docs/chapter-qm.html)
+- Proxmox VE admin guide: [network configuration](https://pve.proxmox.com/pve-docs/chapter-sysadmin.html#sysadmin_network_configuration), [disabling IPv6 on the node](https://pve.proxmox.com/pve-docs/chapter-sysadmin.html#_disabling_ipv6_on_the_node), [virtual machines](https://pve.proxmox.com/pve-docs/chapter-qm.html)
 
 The SSH tunnel and the `10.10.x` layout are this project's design, not from either manual.

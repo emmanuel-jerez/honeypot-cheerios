@@ -29,6 +29,7 @@ These rules apply to every AI agent working here. Each one states its reason.
 - **Stack (proposed, see [docs/plan.md](docs/plan.md)):** Proxmox VE for the lab ([ADR 0001](docs/adr/0001-proxmox-ve-hypervisor.md)). Python, Django, Django REST Framework, and Postgres for the mock patient portal. uv for Python packages. Wazuh for logging and detection, Nessus Essentials for scanning, Terraform and Ansible for infrastructure. A local model server, with the model chosen in Week 2 ([ADR 0002](docs/adr/0002-local-models-only.md)). Confirm current versions and security advisories before adding or upgrading anything.
 - **Record decisions.** Add a dated record to `docs/adr/NNNN-title.md` with context, options and why each lost, the decision, and when to revisit. Never rewrite a past record; supersede it with a new one that links back. This keeps the reasoning that interviewers ask about.
 - **Keep status in step.** When a status, date, or open question changes, update every place that states it in the same change: `README.md`, `docs/plan.md`, `docs/schedule.html`, and any runbook. Copies that disagree leave readers unsure which to trust.
+- **Prove isolation over IPv4 and IPv6.** When you write or test network separation, close and test both, including IPv6 link-local addresses and the hypervisor host itself. Leaving an address empty doesn't turn IPv6 off, and an IPv4-only test would pass anyway.
 - **Write-ups** go in `docs/writeups/NN-project-name.md`: the problem, the attack or risk, detection, the fix, who did what, and what was learned.
 
 ## GitHub
