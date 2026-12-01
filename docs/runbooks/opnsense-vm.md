@@ -93,7 +93,7 @@ Before starting the VM, go to Hardware → Add → Network Device and add net1 t
 Log in as `root` and use the console menu:
 
 1. Option **1**, Assign interfaces: no VLANs, LAN = `vtnet0`, WAN = `vtnet1`. Skip the optional ones for now.
-2. Option **2**, Set interface IP: LAN to `10.10.1.1/24`, with no DHCP server on it.
+2. Option **2**, Set interface IP: LAN to `10.10.1.1/24`, with no DHCP server on it. Answer no to IPv6, including the WAN tracking question, whose default is yes.
 
 WAN should show an address from the site router.
 
@@ -105,10 +105,11 @@ From a laptop, open a tunnel through the Proxmox host and browse to `https://loc
 ssh -L 8443:10.10.1.1:443 root@<proxmox-host-address>
 ```
 
-1. Finish the setup wizard.
-2. System → Firmware → Updates: update to the latest 26.7.x. The installer image is older than the current release.
-3. Interfaces → Settings: confirm all hardware offloading is disabled. OPNsense's documentation requires this on virtual machines.
-4. System → Firmware → Plugins: tick the community plugins box and install `os-qemu-guest-agent`, so Proxmox can shut the VM down cleanly.
+1. Finish the setup wizard. On the LAN page, untick the DHCP server option: it is on by default and would turn DHCP back on.
+2. Interfaces → WAN and Interfaces → LAN: set the IPv6 configuration type to **None** on both. The lab uses only IPv4.
+3. System → Firmware → Updates: update to the latest 26.7.x. The installer image is older than the current release.
+4. Interfaces → Settings: confirm all hardware offloading is disabled. OPNsense's documentation requires this on virtual machines.
+5. System → Firmware → Plugins: tick the community plugins box and install `os-qemu-guest-agent`, so Proxmox can shut the VM down cleanly.
 
 ## 7. Add the lab networks
 
@@ -124,7 +125,7 @@ Give the attacker network no internet access at all, because the same rule cover
 
 1. Take a Proxmox snapshot of the VM.
 2. Export the configuration from System → Configuration → Backups. It holds password hashes and keys, so it never goes into Git.
-3. When the first test VM exists, record the evidence: it can't reach another lab network, the site router, another device on the site network, or the Proxmox host at `10.10.1.2`. It also gets no reply from the host over IPv6: `ping -6 ff02::1%<interface>`, which asks every IPv6 device on that bridge to answer, must show no reply from the host's bridge MAC address. From the attacker network, also show that it can't reach the internet.
+3. When the first test VM exists, record the evidence: it can't reach another lab network, the site router, another device on the site network, or the Proxmox host at `10.10.1.2`. It also gets no reply from the host over IPv6: `ping -6 ff02::1%<interface>`, which asks every IPv6 device on that bridge to answer, must show no reply from the host's bridge MAC address. From a machine on each lab network, also try a known machine on another lab network, the OPNsense WAN, and a site device over IPv6, and confirm that the only IPv6 address on the test machine is link-local. From the attacker network, also show that it can't reach the internet.
 
 ## Sources
 
