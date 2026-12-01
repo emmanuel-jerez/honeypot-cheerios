@@ -44,7 +44,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 **Still open**
 
 - [ ] Isolated lab networks and the firewall VM (Oscar)
-- [ ] CI with gitleaks, Bandit, Semgrep, and pip-audit (Emmanuel)
+- [ ] Local checks and Git hooks, starting with gitleaks and Semgrep (Emmanuel)
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints

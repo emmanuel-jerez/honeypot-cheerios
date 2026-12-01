@@ -34,13 +34,13 @@ The lab needs a mock clinic portal to log, scan, attack, and fix. It holds only 
 
 **Type checker**
 
-- **mypy strict with django-stubs.** Chosen as the CI gate. django-stubs calls its mypy support full and its support for the others basic.
+- **mypy strict with django-stubs.** Chosen as the required check. django-stubs calls its mypy support full and its support for the others basic.
 - **ty 1.0.** Released on 2026-12-01. It doesn't yet check query field names or recognize reverse relations, and needs a different stub package.
 - **Pyrefly.** Covers a subset of Django's ORM. Optional in an editor.
 
 **TypeScript client**
 
-- **Hey API.** Chosen. Generates the client and Zod 4 schemas from OpenAPI. It is pre-1.0, so it is pinned.
+- **Hey API.** Chosen. Generates the client and Zod Mini schemas from OpenAPI. Full Zod would add more weight to every page. It is pre-1.0, so it is pinned.
 - **openapi-typescript.** In maintenance mode, and accepts only TypeScript 5.
 - **Hand-written types.** Drift from the API without anyone noticing.
 
@@ -61,10 +61,10 @@ The lab needs a mock clinic portal to log, scan, attack, and fix. It holds only 
 - **Front end:** SvelteKit builds to static files with `adapter-static` and a fallback page. No SvelteKit `server` files.
 - **One origin:** a reverse proxy serves the static files at `/` and sends `/api` to Django. In development, Vite's proxy does the same. No CORS.
 - **Authority:** Django makes every permission decision. Hiding something in the browser protects nothing, because anyone can call the API directly.
-- **Deny by default:** Ninja leaves endpoints open unless told otherwise, so login is required for the whole API. A test fails if any endpoint is neither protected nor on an explicit public list, because one endpoint or router can turn login off for itself.
+- **Deny by default:** Ninja leaves endpoints open unless told otherwise, so login is required for the whole API. A permission table test covers every endpoint for every viewer: signed out, patient, another patient, clinician, and admin. A new endpoint without a row fails, because one endpoint or router can turn login off for itself, and a refusal must leave the data unchanged.
 - **Per-record access:** patient records are fetched only through one function that filters by the current user. Tests prove one patient can't read another's record. Types don't catch this kind of bug.
 - **CSRF:** Ninja exempts its endpoints from Django's CSRF middleware and checks only endpoints that authenticate by cookie. Login needs its own protection. A regular Django view outside Ninja gets it from Django's middleware. A test proves login without a token is refused.
-- **Types across the stack:** Pydantic models reject unknown fields and use strict mode where JSON allows it. Ninja publishes OpenAPI, and Hey API turns it into the TypeScript client and Zod 4 schemas. CI fails if the generated code is out of date. mypy strict and django-stubs check Python; TypeScript strict and svelte-check check the front end.
+- **Types across the stack:** Pydantic models reject unknown fields and use strict mode where JSON allows it. Ninja publishes OpenAPI, and Hey API turns it into the TypeScript client and Zod Mini schemas. The local checks ([ADR 0004](0004-local-checks.md)) fail if the generated code is out of date. mypy strict and django-stubs check Python; TypeScript with `@tsconfig/strictest`, svelte-check, ESLint, and Prettier check the front end.
 - **Outcomes:** expected business results, such as "access denied", are dataclass unions handled with `match`. Exceptions are for everything else.
 - **Users:** a custom user model from the first migration, because changing it later can't be done automatically. Roles are patient, clinician, and admin.
 - **Login:** Django sessions now. In project 4, Django handles Entra ID login through django-allauth, so tokens never reach the browser.
@@ -77,15 +77,15 @@ Not decided here: the reverse proxy (Caddy or nginx), which network rules reach 
 
 - The portal needs JavaScript to work, and first loads are slower than server-rendered pages.
 - Ninja has a smaller ecosystem than DRF, and we write per-record permissions ourselves.
-- The npm supply chain joins Python's, so CI must scan both.
+- The npm supply chain joins Python's, so the checks must scan both.
 - Django's Content Security Policy setting covers only pages Django serves. The Svelte pages need their own policy, from the proxy or SvelteKit, and `manage.py check --deploy` won't check it.
-- Django 6.1 supports Python 3.15 only from 6.1.3, so 6.1.3 is the lowest Django allowed. Django Ninja, Pydantic, django-allauth, psycopg, and mypy list 3.15. pytest-django, released django-stubs, Bandit, Semgrep, and pip-audit list only up to 3.14. CI must prove each works on 3.15 code. A scanner that doesn't can run on 3.14 in its own environment; pytest-django can be replaced by Django's own test runner.
+- Django 6.1 supports Python 3.15 only from 6.1.3, so 6.1.3 is the lowest Django allowed. Django Ninja, Pydantic, django-allauth, psycopg, and mypy list 3.15. pytest-django, released django-stubs, Bandit, Semgrep, and pip-audit list only up to 3.14. The checks must prove each works on 3.15 code. A scanner that doesn't can run on 3.14 in its own environment; pytest-django can be replaced by Django's own test runner.
 - "Latest" stops at Svelte and SvelteKit. SvelteKit 3.4.1 accepts TypeScript 6, not the newer TypeScript 7, so the portal uses TypeScript 6.
 - There is no Node server to defend, so the project teaches nothing about that.
 
 ## Build order
 
-One small pull request each: CI, Django skeleton, clinic models and data, login and patient API, SvelteKit skeleton, portal pages, security events, then lab deployment once network isolation is proven.
+One small pull request each: local checks, Django skeleton, clinic models and data, login and patient API, SvelteKit skeleton, portal pages, security events, then lab deployment once network isolation is proven.
 
 ## Revisit when
 

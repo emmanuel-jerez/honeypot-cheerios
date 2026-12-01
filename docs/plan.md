@@ -49,7 +49,7 @@ Week 2 picks the model: test two or three open-weight models on our own tool-cal
 
 1. Agree before buying or building: scope, weekly time, hardware and GPU, public or private.
 2. Isolate the network before any machine joins it.
-3. Turn on secret scanning and CI before the first line of portal code.
+3. Turn on secret scanning and the local checks ([ADR 0004](adr/0004-local-checks.md)) before the first line of portal code.
 4. Put the model server behind a login from the start.
 5. Collect logs before scanning or attacking, so every later project leaves evidence.
 6. Find weaknesses (project 1) before attacking them (project 3).
@@ -64,10 +64,10 @@ Weekly rhythm: a two-hour build session every Tuesday, a second session on the w
 | Week | Dates | Oscar | Emmanuel | Together |
 |---|---|---|---|---|
 | 0 Kickoff | Nov 10–15 | Review the plan; confirm time and hardware | Share the plan; set up this repo | Pick the session day; decide public or private; confirm the GPU. **Checkpoint 0** |
-| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | CI with gitleaks, Bandit, Semgrep, pip-audit, and, once there is code to check, mypy and `pnpm audit`; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
+| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | Local checks with gitleaks and Semgrep, and, once there is code to check, Bandit, mypy, pip-audit, and `pnpm audit`; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
 | 2 Lab (Thanksgiving, light) | Nov 23–29 | Domain controller, one Windows client, Entra ID tenant; GPU passthrough | Juice Shop; Terraform/Ansible; model server behind a login proxy; test two or three models and pick one | Install Wazuh and Nessus; save a clean snapshot. **Checkpoint 1** |
 | 3 Projects 1–2 | Nov 30–Dec 6 | Wazuh agents and firewall logs; first credentialed Nessus scan, including the model server | Wazuh agent on portal and model server; one findings format; Django security event logging | Teaching: networking from Oscar |
-| 4 Projects 1–2 | Dec 7–13 | Patch from the scan; fix deadlines by severity | Findings dashboard imports Nessus and CI results; local model explains each finding | Teaching: Python scripting from Emmanuel |
+| 4 Projects 1–2 | Dec 7–13 | Patch from the scan; fix deadlines by severity | Findings dashboard imports Nessus and local scan results; local model explains each finding | Teaching: Python scripting from Emmanuel |
 | 5 Projects 1–2 | Dec 14–20 | Three to five ATT&CK-mapped detection rules; rescan | Slack alerts with local-model triage notes; dashboard shows fixed and open | Draft write-ups 1 and 2. **Checkpoint 2** |
 | Break | Dec 21–Jan 3 | Optional Security+ study | Optional PortSwigger labs | No sessions |
 | 6 Project 3 | Jan 4–10 | Harden Active Directory, then attack it | Attack the portal, Juice Shop, and model API | Check which attacks Wazuh caught |
@@ -83,7 +83,7 @@ Weekly rhythm: a two-hour build session every Tuesday, a second session on the w
 | Checkpoint | Date | Done when |
 |---|---|---|
 | 0 Kickoff | Nov 15 | Both agree on scope, weekly time, hardware and GPU, and public or private |
-| 1 Lab baseline | Nov 29 | All machines on isolated networks; CI green; model server answers only through the proxy; clean snapshot saved |
+| 1 Lab baseline | Nov 29 | All machines on isolated networks; `scripts/check.sh` passes on `main`; model server answers only through the proxy; clean snapshot saved |
 | 2 Foundations | Dec 20 | A rescan shows fixes; a test alert reaches Slack with a triage note; write-ups 1–2 drafted |
 | 3 Attack and identity | Jan 24 | Purple-team findings fixed or tracked; identity report runs; write-ups 3–4 drafted |
 | 4 Agent and resilience | Feb 14 | Agent red-team report done; backup restored; tabletop run; write-ups 5–6 drafted |
@@ -93,6 +93,6 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), the firewall choice and how laptops reach the Proxmox web interface (see the [OPNsense runbook](runbooks/opnsense-vm.md#decisions-to-make-first)), and the next BSides LA date.
+Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), Oscar's confirmation of ADR 0004 (local checks), the firewall choice and how laptops reach the Proxmox web interface (see the [OPNsense runbook](runbooks/opnsense-vm.md#decisions-to-make-first)), and the next BSides LA date.
 
 Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.
