@@ -1,6 +1,6 @@
 # Build the OPNsense firewall VM
 
-As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. Nobody has run these steps in the lab yet.
+As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. No run of these steps in the lab is recorded as of 2026-12-01.
 
 The network layout below is a proposal. Emmanuel and Oscar have not agreed to it yet; change this file if they pick differently.
 
