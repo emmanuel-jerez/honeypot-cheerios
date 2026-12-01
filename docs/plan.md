@@ -1,6 +1,6 @@
 # Project plan
 
-As of 2026-11-10. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
+As of 2026-11-10; open questions updated 2026-12-01. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
 
 This file is the project's source for the plan from here on.
 

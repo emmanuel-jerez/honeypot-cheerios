@@ -30,7 +30,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 - [ ] Pick the weekend session day
 - [ ] Decide on a RAM upgrade and the lab budget
-- [ ] The machine's owner agrees to erase both drives for Proxmox
+- [ ] Settle whether the machine's owner still needs to agree to erase the original two drives (neither was connected as of November 18)
 - [ ] Both agree to the full plan
 
 ### Week 1 (Nov 16–22): lab build
@@ -62,7 +62,7 @@ What each checkpoint requires is in [docs/plan.md](docs/plan.md#checkpoints).
 
 ## Timeline
 
-A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
+A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). Both charts show the original dates, which have slipped, and the HTML chart counts checkpoints as passed by date, not by sign-off. GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
 
 ```mermaid
 gantt

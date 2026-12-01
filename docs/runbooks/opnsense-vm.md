@@ -1,6 +1,6 @@
 # Build the OPNsense firewall VM
 
-As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build.
+As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. Nobody has run these steps in the lab yet.
 
 The network layout below is a proposal. Emmanuel and Oscar have not agreed to it yet; change this file if they pick differently.
 
@@ -8,9 +8,11 @@ The network layout below is a proposal. Emmanuel and Oscar have not agreed to it
 
 | Decision | Proposed | Alternative |
 |---|---|---|
+| Which firewall | OPNsense, which these steps assume. Free, with no trial limits | FortiGate VM trial, also in the plan. Then this runbook doesn't apply. Record the choice as an ADR |
+| How laptops reach the Proxmox web interface | Not settled. The plan puts it on the management network, but the host's address is on the site network (`vmbr0`), and these steps reach it there over SSH | Keep it on the site network and limit the web interface and SSH to the two laptops, or move it behind a VPN or jump host on the management network |
 | How to separate lab networks | One Proxmox bridge per network, with no physical port. Isolation is easy to see and explain | One VLAN-aware bridge with tags. More realistic trunking practice, more to get wrong |
 | Where the OPNsense web interface lives | A small management bridge that only OPNsense and the Proxmox host sit on, reached through an SSH tunnel | A firewall rule on the WAN side for the two laptops. Lighter, but it exposes the interface on the site network |
-| Address ranges | `10.10.0.0/16`, one `/24` per network, so it can't collide with the site network | Any private range that doesn't overlap |
+| Address ranges | `10.10.0.0/16`, one `/24` per network, as long as it doesn't overlap the site network. Check again if the machine moves | Any private range that doesn't overlap |
 
 The steps assume the proposed layout:
 
@@ -67,7 +69,7 @@ Click **Create VM** and set:
 | Memory | 4096 MB (the installer needs at least 3 GB) |
 | Network | Bridge `vmbr1`, model **VirtIO**, untick **Firewall** |
 
-Keep this disk on the internal drive, not an external one, so the firewall still boots if the external drive is unplugged.
+Keep this disk on the internal drive, so the firewall still boots if an external drive is ever added and then unplugged.
 
 Before starting the VM, go to Hardware → Add → Network Device and add net1 to net5 in the table's order, all VirtIO. Then in Options, set **Start/Shutdown order** to 1 so the firewall starts before every other VM.
 
@@ -109,11 +111,13 @@ New interfaces start with no rules, so everything arriving on them is blocked. W
 
 One rule is required from the start: on every lab interface, a block rule for the site network as destination goes above any allow rule. Without it, a lab machine with internet access, Kali included, can reach devices outside the lab, which breaks the first safety rule in [AGENTS.md](../../AGENTS.md).
 
+Give the attacker network no internet access at all, because the same rule covers internet hosts. If Kali needs updates, allow it briefly, run no attack tools meanwhile, and remove the rule afterwards.
+
 ## 8. Save and prove it
 
 1. Take a Proxmox snapshot of the VM.
 2. Export the configuration from System → Configuration → Backups. It holds password hashes and keys, so it never goes into Git.
-3. When the first test VM exists, record the evidence: it can't ping another lab network or the site router.
+3. When the first test VM exists, record the evidence: it can't reach another lab network, the site router, another device on the site network, or the Proxmox host at `10.10.1.2`. From the attacker network, also show that it can't reach the internet.
 
 ## Sources
 
