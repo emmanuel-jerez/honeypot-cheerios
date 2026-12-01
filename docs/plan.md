@@ -1,6 +1,6 @@
 # Project plan
 
-As of 2026-11-10; open questions updated 2026-12-01. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
+As of 2026-11-10; portal, checks, and open questions updated 2026-12-01. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
 
 This file is the project's source for the plan from here on.
 
@@ -11,7 +11,7 @@ All projects run in one lab on a shared workstation running Proxmox VE ([ADR 000
 | Network | What's on it |
 |---|---|
 | Management | Proxmox web interface. Reachable only from our laptops, never the internet |
-| Servers | Active Directory domain controller, Django patient portal, Postgres, Wazuh manager |
+| Servers | Active Directory domain controller, patient portal (Django Ninja and SvelteKit), Postgres, Wazuh manager |
 | Clinic users | Windows clients |
 | AI | Local model server and its authenticating proxy |
 | Attacker | Kali or similar, plus OWASP Juice Shop as a deliberately vulnerable target |
@@ -64,7 +64,7 @@ Weekly rhythm: a two-hour build session every Tuesday, a second session on the w
 | Week | Dates | Oscar | Emmanuel | Together |
 |---|---|---|---|---|
 | 0 Kickoff | Nov 10–15 | Review the plan; confirm time and hardware | Share the plan; set up this repo | Pick the session day; decide public or private; confirm the GPU. **Checkpoint 0** |
-| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | Local checks with gitleaks and Semgrep, and, once there is code to check, Bandit, mypy, pip-audit, and `pnpm audit`; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
+| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | Local checks with gitleaks and Semgrep, and, once there is code to check, Bandit and mypy; dependency audits (pip-audit, `pnpm audit`, Trivy) at deploy and weekly; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
 | 2 Lab (Thanksgiving, light) | Nov 23–29 | Domain controller, one Windows client, Entra ID tenant; GPU passthrough | Juice Shop; Terraform/Ansible; model server behind a login proxy; test two or three models and pick one | Install Wazuh and Nessus; save a clean snapshot. **Checkpoint 1** |
 | 3 Projects 1–2 | Nov 30–Dec 6 | Wazuh agents and firewall logs; first credentialed Nessus scan, including the model server | Wazuh agent on portal and model server; one findings format; Django security event logging | Teaching: networking from Oscar |
 | 4 Projects 1–2 | Dec 7–13 | Patch from the scan; fix deadlines by severity | Findings dashboard imports Nessus and local scan results; local model explains each finding | Teaching: Python scripting from Emmanuel |

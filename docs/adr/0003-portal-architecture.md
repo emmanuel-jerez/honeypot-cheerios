@@ -29,7 +29,7 @@ The lab needs a mock clinic portal to log, scan, attack, and fix. It holds only 
 **API framework**
 
 - **Django Ninja 1.8 with Pydantic 2.** Chosen. Request data has real types, the OpenAPI description is built in, and it lists Django 6.1 and Python 3.15.
-- **Django REST Framework (DRF).** Longest track record, with a built-in hook for per-record permissions. It lost because its type stubs give validated data the type `Any`, so type checking stops at the API boundary, and its OpenAPI add-on (drf-spectacular) lists only up to Django 6.0 and Python 3.14.
+- **Django REST Framework (DRF).** Longest track record, with a built-in hook for per-record permissions. It lost because its type stubs give validated data the type `Any`, so type checking stops at the API boundary, and its OpenAPI add-on (drf-spectacular) lists only up to Django 6.0 and Python 3.14. pytest-django has the same gap, but it can be replaced by Django's own test runner.
 - **django-modern-rest.** Stricter typing, but still alpha.
 
 **Type checker**
@@ -59,12 +59,12 @@ The lab needs a mock clinic portal to log, scan, attack, and fix. It holds only 
 - **Versions:** the latest stable Python, Svelte, and SvelteKit. On 2026-12-01 that is Python 3.15.2, Svelte 5.59.2, and SvelteKit 3.4.1 with adapter-static 4.0.1. Never alphas or betas of these. Lockfiles pin exact versions, and upgrades come as their own pull requests after checking advisories.
 - **Layout:** Django, Django Ninja, and Postgres in `portal/backend`, managed with uv. SvelteKit in TypeScript in `portal/frontend`, managed with pnpm.
 - **Front end:** SvelteKit builds to static files with `adapter-static` and a fallback page. No SvelteKit `server` files.
-- **One origin:** a reverse proxy serves the static files at `/` and sends `/api` to Django. In development, Vite's proxy does the same. No CORS.
+- **One origin:** a reverse proxy serves the static files at `/` and sends `/api` to Django. Everything Django serves, including login and later the Entra ID callbacks, lives under `/api`. In development, Vite's proxy does the same. No CORS.
 - **Authority:** Django makes every permission decision. Hiding something in the browser protects nothing, because anyone can call the API directly.
-- **Deny by default:** Ninja leaves endpoints open unless told otherwise, so login is required for the whole API. A permission table test covers every endpoint for every viewer: signed out, patient, another patient, clinician, and admin. A new endpoint without a row fails, because one endpoint or router can turn login off for itself, and a refusal must leave the data unchanged.
+- **Deny by default:** Ninja leaves endpoints open unless told otherwise, so login is required for the whole API. A permission table test covers every URL Django serves, including those outside Ninja such as login, logout, allauth, and admin, for every viewer: signed out, patient, another patient, clinician, and admin. A new endpoint without a row fails, because one endpoint or router can turn login off for itself, and a refusal must leave the data unchanged.
 - **Per-record access:** patient records are fetched only through one function that filters by the current user. Tests prove one patient can't read another's record. Types don't catch this kind of bug.
-- **CSRF:** Ninja exempts its endpoints from Django's CSRF middleware and checks only endpoints that authenticate by cookie. Login needs its own protection. A regular Django view outside Ninja gets it from Django's middleware. A test proves login without a token is refused.
-- **Types across the stack:** Pydantic models reject unknown fields and use strict mode where JSON allows it. Ninja publishes OpenAPI, and Hey API turns it into the TypeScript client and Zod Mini schemas. The local checks ([ADR 0004](0004-local-checks.md)) fail if the generated code is out of date. mypy strict and django-stubs check Python; TypeScript with `@tsconfig/strictest`, svelte-check, ESLint, and Prettier check the front end.
+- **CSRF:** Ninja exempts its endpoints from Django's CSRF middleware and checks only endpoints that authenticate by cookie. Login needs its own protection. A regular Django view outside Ninja gets it from Django's middleware. A test proves login without a token is refused; it must turn on CSRF checks in the test client, which skips them by default.
+- **Types across the stack:** Pydantic models reject unknown fields and use strict mode, except on fields such as dates, UUIDs, and enums: Ninja hands Pydantic already-parsed data, so strict mode would refuse their JSON strings. Ninja publishes OpenAPI, and Hey API turns it into the TypeScript client and Zod Mini schemas. The local checks ([ADR 0004](0004-local-checks.md)) fail if the generated code is out of date. mypy strict and django-stubs check Python; TypeScript with `@tsconfig/strictest`, svelte-check, ESLint, and Prettier check the front end.
 - **Outcomes:** expected business results, such as "access denied", are dataclass unions handled with `match`. Exceptions are for everything else.
 - **Users:** a custom user model from the first migration, because changing it later can't be done automatically. Roles are patient, clinician, and admin.
 - **Login:** Django sessions now. In project 4, Django handles Entra ID login through django-allauth, so tokens never reach the browser.
@@ -77,7 +77,7 @@ Not decided here: the reverse proxy (Caddy or nginx), which network rules reach 
 
 - The portal needs JavaScript to work, and first loads are slower than server-rendered pages.
 - Ninja has a smaller ecosystem than DRF, and we write per-record permissions ourselves.
-- The npm supply chain joins Python's, so the checks must scan both.
+- The npm supply chain joins Python's, so the audits must cover both.
 - Django's Content Security Policy setting covers only pages Django serves. The Svelte pages need their own policy, from the proxy or SvelteKit, and `manage.py check --deploy` won't check it.
 - Django 6.1 supports Python 3.15 only from 6.1.3, so 6.1.3 is the lowest Django allowed. Django Ninja, Pydantic, django-allauth, psycopg, and mypy list 3.15. pytest-django, released django-stubs, Bandit, Semgrep, and pip-audit list only up to 3.14. The checks must prove each works on 3.15 code. A scanner that doesn't can run on 3.14 in its own environment; pytest-django can be replaced by Django's own test runner.
 - "Latest" stops at Svelte and SvelteKit. SvelteKit 3.4.1 accepts TypeScript 6, not the newer TypeScript 7, so the portal uses TypeScript 6.
