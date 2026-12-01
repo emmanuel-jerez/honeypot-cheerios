@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Runs before every commit, for people and agents (ADR 0004). Never skip it
+# with --no-verify; fix what it reports and commit again.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+source scripts/lib.sh
+require_tools || exit 1
+
+# Staged changes first: a secret is cheapest to stop before it is in any commit.
+if ! output=$("$gitleaks_bin" git --pre-commit --staged --no-banner --redact --log-level warn . 2>&1); then
+  printf '%s\n\npre-commit: gitleaks found a likely secret in the staged changes, so nothing was committed.\n' "$output"
+  echo "Remove it, keep it in an ignored .env file, and rotate it if it was real."
+  exit 1
+fi
+
+# A change to the checks themselves must still catch what they exist for.
+if git diff --cached --name-only | grep -qE '^(scripts/|\.githooks/)'; then
+  if ! output=$(scripts/test-checks.sh 2>&1); then
+    printf '%s\n\npre-commit: the checks no longer catch what they exist for, so nothing was committed.\n' "$output"
+    exit 1
+  fi
+fi
+
+if ! output=$(scripts/check.sh 2>&1); then
+  printf '%s\n\npre-commit: scripts/check.sh failed, so nothing was committed. It checks the\n' "$output"
+  echo "working tree, so unstaged changes count too."
+  exit 1
+fi

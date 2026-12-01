@@ -44,7 +44,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 **Still open**
 
 - [ ] Isolated lab networks and the firewall VM (Oscar)
-- [ ] Local checks and Git hooks, starting with gitleaks and Semgrep (Emmanuel). Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
+- [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints
@@ -167,6 +167,7 @@ Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstat
 | [docs/schedule.html](docs/schedule.html) | Interactive Gantt chart of the plan |
 | [docs/adr/](docs/adr/README.md) | Decision records |
 | [docs/hardware/](docs/hardware/lab-workstation.md) | Lab machine parts, without identifiers |
+| [scripts/](scripts/) and [.githooks/](.githooks/) | The local checks: `setup.sh` once per clone, then `check.sh`; the hooks run them ([ADR 0004](docs/adr/0004-local-checks.md)) |
 | [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions, starting with the OPNsense firewall VM |
 
 Lab code, detection rules, the portal, and write-ups will be added as the projects start.
