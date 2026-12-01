@@ -107,7 +107,7 @@ flowchart LR
         mgmt["Management<br/>Proxmox web UI"]
         subgraph servers["Servers"]
             dc["AD domain controller"]
-            portal["Patient portal: Django API<br/>+ static SvelteKit + Postgres"]
+            portal["Patient portal: Django Ninja API<br/>+ static SvelteKit + Postgres"]
             wazuh["Wazuh manager"]
         end
         subgraph clinic["Clinic users"]

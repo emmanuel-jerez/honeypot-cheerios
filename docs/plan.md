@@ -17,7 +17,7 @@ All projects run in one lab on a shared workstation running Proxmox VE ([ADR 000
 | Attacker | Kali or similar, plus OWASP Juice Shop as a deliberately vulnerable target |
 
 - **Oscar:** Proxmox host and networks, firewall (FortiGate VM trial or OPNsense), Active Directory, Entra ID tenant, Windows clients, GPU passthrough.
-- **Emmanuel:** patient portal (Django API, static SvelteKit front end, [ADR 0003](adr/0003-portal-architecture.md)) with Synthea data, Juice Shop, Terraform/Ansible, model server and proxy.
+- **Emmanuel:** patient portal (Django Ninja API, static SvelteKit front end, [ADR 0003](adr/0003-portal-architecture.md)) with Synthea data, Juice Shop, Terraform/Ansible, model server and proxy.
 - **Together:** Wazuh and Nessus Essentials.
 
 ## Local models
@@ -64,7 +64,7 @@ Weekly rhythm: a two-hour build session every Tuesday, a second session on the w
 | Week | Dates | Oscar | Emmanuel | Together |
 |---|---|---|---|---|
 | 0 Kickoff | Nov 10–15 | Review the plan; confirm time and hardware | Share the plan; set up this repo | Pick the session day; decide public or private; confirm the GPU. **Checkpoint 0** |
-| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | CI with gitleaks, Bandit, Semgrep, pip-audit, and later `pnpm audit`; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
+| 1 Lab | Nov 16–22 | Install Proxmox; isolated networks; firewall VM. Start Security+ | CI with gitleaks, Bandit, Semgrep, pip-audit, and, once there is code to check, mypy and `pnpm audit`; portal skeleton (Django, then SvelteKit) with Synthea data. Start PortSwigger | First build session |
 | 2 Lab (Thanksgiving, light) | Nov 23–29 | Domain controller, one Windows client, Entra ID tenant; GPU passthrough | Juice Shop; Terraform/Ansible; model server behind a login proxy; test two or three models and pick one | Install Wazuh and Nessus; save a clean snapshot. **Checkpoint 1** |
 | 3 Projects 1–2 | Nov 30–Dec 6 | Wazuh agents and firewall logs; first credentialed Nessus scan, including the model server | Wazuh agent on portal and model server; one findings format; Django security event logging | Teaching: networking from Oscar |
 | 4 Projects 1–2 | Dec 7–13 | Patch from the scan; fix deadlines by severity | Findings dashboard imports Nessus and CI results; local model explains each finding | Teaching: Python scripting from Emmanuel |
