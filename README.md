@@ -4,17 +4,17 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-11-10: Week 0, kickoff.** Nothing is built yet. The plan, the first two decision records, and the hardware check are done. Checkpoint 0 is due **Saturday, November 15**, and Week 1 starts on **Monday, November 16**.
+**As of 2026-12-01: behind schedule.** The plan puts this week in Week 3, but the last recorded work is Week 1. Build status below is as recorded on November 18: Proxmox VE is installed on the shared workstation and on the network at its current site, with no lab networks or VMs yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
-| **Phase** | Week 0 of 12: kickoff and agreement |
-| **Next checkpoint** | 0, Kickoff, on Nov 15: both agree on scope, weekly time, hardware, and repo visibility |
+| **Phase** | Lab build (Week 1 work still open) |
+| **Next checkpoint** | 0, Kickoff: was due Nov 15, not signed off. Checkpoint 1 was due Nov 29 |
 | **Sessions** | Every Tuesday, plus one weekend day (Friday, Saturday, or Sunday, not picked yet) |
 | **Repo** | Private, with access for Emmanuel and Oscar only; revisit before publishing in Week 12 |
 | **Biggest risk** | The lab machine has 16 GB of RAM; the full lab needs about 25–40 GB |
 
-### Checkpoint 0: 6 of 11 done
+### Checkpoint 0: 7 of 11 done
 
 **Done**
 
@@ -24,21 +24,35 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Lab machine inventoried: it has a GPU with 8 GB of video memory
 - [x] Weekly sessions set: Tuesdays plus one weekend day
 - [x] Repo visibility set: private
+- [x] Oscar confirmed ADR 0001 and ADR 0002
 
 **Still open**
 
-- [ ] Oscar reads and confirms ADR 0001 and ADR 0002
 - [ ] Pick the weekend session day
 - [ ] Decide on a RAM upgrade and the lab budget
-- [ ] The machine's owner agrees to erase both drives for Proxmox
+- [ ] Settle whether the machine's owner still needs to agree to erase the original two drives (neither was connected as of November 18)
 - [ ] Both agree to the full plan
+
+### Week 1 (Nov 16–22): lab build
+
+**Done**
+
+- [x] Proxmox VE 9.2 installed on a 256 GB NVMe SSD and fully updated on November 18 (Emmanuel and Oscar). The first drive was faulty; the install succeeded on its replacement
+- [x] Host connected by cable to the network at its current site, with an address from DHCP
+- [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
+
+**Still open**
+
+- [ ] Isolated lab networks and the firewall VM (Oscar)
+- [ ] CI with gitleaks, Bandit, Semgrep, and pip-audit (Emmanuel)
+- [ ] Django portal skeleton with Synthea data (Emmanuel)
 
 ### Checkpoints
 
 | # | Checkpoint | Date | Status |
 |---|---|---|---|
-| 0 | Kickoff | Nov 15, 2026 | 🟡 In progress |
-| 1 | Lab baseline | Nov 29, 2026 | ⚪ Not started |
+| 0 | Kickoff | Nov 15, 2026 | 🔴 Overdue, 7 of 11 done |
+| 1 | Lab baseline | Nov 29, 2026 | 🔴 Overdue |
 | 2 | Foundations (projects 1–2) | Dec 20, 2026 | ⚪ Not started |
 | 3 | Attack and identity (projects 3–4) | Jan 24, 2027 | ⚪ Not started |
 | 4 | Agent and resilience (projects 5–6) | Feb 14, 2027 | ⚪ Not started |
@@ -48,7 +62,7 @@ What each checkpoint requires is in [docs/plan.md](docs/plan.md#checkpoints).
 
 ## Timeline
 
-A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
+A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). Both charts show the original dates, which have slipped, and the HTML chart counts checkpoints as passed by date, not by sign-off. GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
 
 ```mermaid
 gantt
@@ -115,13 +129,15 @@ flowchart LR
 
 ### Lab hardware
 
+Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstation.md).
+
 | Part | What it has | Enough? |
 |---|---|---|
 | CPU | AMD Ryzen 7 3700X, 8 cores / 16 threads | ✅ Yes |
 | GPU | NVIDIA RTX 3070, 8 GB video memory | ✅ For models up to about 8 billion parameters |
 | RAM | 16 GB, with 2 of 4 slots free | ❌ Needs 32–64 GB to run the whole lab at once |
-| Storage | 1 TB NVMe, plus a 500 GB USB SSD | ✅ The USB SSD can hold backups |
-| Network | Wired gigabit port (currently unused) | ⚠️ Needs a cable; Proxmox can't bridge over Wi-Fi |
+| Storage | One 256 GB NVMe SSD: about 141 GB for VM disks and 59 GB free for ISO images and backups | ⚠️ Tight for the whole lab. The 1 TB NVMe and 500 GB USB SSD from the first inventory are not connected |
+| Network | Wired gigabit port, connected at 1 Gbit/s | ✅ Yes. Wi-Fi is off; Proxmox can't bridge over it |
 
 ## Who does what
 
@@ -150,6 +166,8 @@ flowchart LR
 | [docs/plan.md](docs/plan.md) | Plan, owners, schedule, checkpoints |
 | [docs/schedule.html](docs/schedule.html) | Interactive Gantt chart of the plan |
 | [docs/adr/](docs/adr/README.md) | Decision records |
+| [docs/hardware/](docs/hardware/lab-workstation.md) | Lab machine parts, without identifiers |
+| [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions, starting with the OPNsense firewall VM |
 
 Lab code, detection rules, the portal, and write-ups will be added as the projects start.
 

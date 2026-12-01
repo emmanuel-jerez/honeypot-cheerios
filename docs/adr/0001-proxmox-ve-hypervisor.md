@@ -1,6 +1,6 @@
 # 0001. Proxmox VE as the lab hypervisor
 
-- Status: Proposed by Emmanuel; Oscar to confirm
+- Status: Accepted 2026-11-17. Proposed by Emmanuel, confirmed by Oscar
 - Date: 2026-11-10
 
 ## Context
