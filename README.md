@@ -44,8 +44,8 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 **Still open**
 
 - [ ] Isolated lab networks and the firewall VM (Oscar)
-- [ ] CI with gitleaks, Bandit, Semgrep, and pip-audit (Emmanuel)
-- [ ] Django portal skeleton with Synthea data (Emmanuel)
+- [ ] Local checks and Git hooks, starting with gitleaks and Semgrep (Emmanuel). Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
+- [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints
 
@@ -107,7 +107,7 @@ flowchart LR
         mgmt["Management<br/>Proxmox web UI"]
         subgraph servers["Servers"]
             dc["AD domain controller"]
-            portal["Django patient portal<br/>+ Postgres"]
+            portal["Patient portal: Django Ninja API<br/>+ static SvelteKit + Postgres"]
             wazuh["Wazuh manager"]
         end
         subgraph clinic["Clinic users"]
@@ -144,7 +144,7 @@ Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstat
 | | Oscar | Emmanuel |
 |---|---|---|
 | Background | IT systems administration: networks, firewalls, Active Directory, Microsoft 365/Entra, healthcare compliance | Full-stack software engineering, now in Python and Django |
-| In the lab | Proxmox host, networks, firewall, Active Directory, Entra ID, Windows clients, GPU for the model server | Django patient portal, OWASP Juice Shop, infrastructure as code, model server and its login proxy |
+| In the lab | Proxmox host, networks, firewall, Active Directory, Entra ID, Windows clients, GPU for the model server | Patient portal ([Django and SvelteKit](docs/adr/0003-portal-architecture.md)), OWASP Juice Shop, infrastructure as code, model server and its login proxy |
 | Together | Wazuh (logging and detection), Nessus (scanning), weekly build sessions | |
 
 ## Projects
