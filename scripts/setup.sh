@@ -73,7 +73,7 @@ if [ ! -f "$semgrep_venv/.complete" ]; then
 fi
 
 # The backend's Python and packages, exactly as locked. uv downloads Python if needed.
-(cd "$backend_dir" && uv sync --quiet --frozen)
+(cd "$backend_dir" && uv sync --quiet --locked)
 
 if ! docker image inspect "$postgres_image" >/dev/null 2>&1; then
   docker pull --quiet "$postgres_image" >/dev/null

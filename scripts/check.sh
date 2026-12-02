@@ -58,6 +58,7 @@ code_scan() {
 check_secret_key=$(LC_ALL=C tr -dc 'A-Za-z0-9' < <(head -c 300 /dev/urandom) | head -c 50)
 export DJANGO_SECRET_KEY="$check_secret_key"
 
+python_lockfile() { (cd "$backend_dir" && uv lock --check --offline --quiet); }
 python_types() { backend mypy .; }
 python_security() { backend bandit -c pyproject.toml -r . -q; }
 # System checks, migrations that match the models, and the tests, against a throwaway Postgres.
@@ -71,6 +72,7 @@ python_tests() { scripts/with-test-db.sh bash -c 'source scripts/lib.sh && backe
 step "shell syntax" shell_syntax
 step "secret scan (gitleaks)" secrets
 step "code scan (Semgrep)" code_scan
+step "Python lockfile (uv)" python_lockfile
 step "Python types (mypy)" python_types
 step "Python security (Bandit)" python_security
 step "Django checks" django_checks

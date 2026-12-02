@@ -127,6 +127,13 @@ expect "check reports a type error, a weak hash, a missing migration, and a fail
 rm "$backend/accounts/planted_types.py" "$backend/accounts/planted_security.py" "$backend/tests/test_planted.py"
 cp "$work/models.py.orig" "$backend/accounts/models.py"
 
+# A version changed in pyproject.toml without relocking fails, rather than
+# passing on the old locked version.
+cp "$backend/pyproject.toml" "$work/pyproject.toml.orig"
+sed -i 's/"django==6.1.3"/"django==6.1.2"/' "$backend/pyproject.toml"
+expect "check refuses a lockfile that no longer matches pyproject.toml" 1 "Python lockfile (uv) failed" scripts/check.sh
+cp "$work/pyproject.toml.orig" "$backend/pyproject.toml"
+
 # Run from a hook, this script must leave the real repository alone. Point Git's
 # variables at a decoy repository and check that it gets no commit and no staged file.
 decoy="$work/decoy"
