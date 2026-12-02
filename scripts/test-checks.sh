@@ -155,7 +155,7 @@ git -C "$repo" reset --quiet
 git -C "$repo" mv .githooks/pre-push moved-pre-push
 expect "pre-commit reruns the guard tests when a file moves out of .githooks/" 1 "guard tests ran" .githooks/pre-commit
 git -C "$repo" reset --quiet
-for path in "scripts/café.sh" ".gitleaks.toml" ".gitleaksignore" "app/.semgrepignore" "app/.gitignore"; do
+for path in "scripts/café.sh" ".gitleaks.toml" ".gitleaksignore" "app/.semgrepignore" "app/.gitignore" "portal/backend/pyproject.toml"; do
   mkdir -p "$repo/$(dirname -- "$path")"
   printf '# test\n' >"$repo/$path"
   git -C "$repo" add -- "$path"

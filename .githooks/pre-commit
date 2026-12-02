@@ -13,14 +13,16 @@ if ! output=$("$gitleaks_bin" git --pre-commit --staged --no-banner --redact --l
   exit 1
 fi
 
-# A change to the checks, or to a file that changes what they scan, must still
-# catch what the checks exist for. Names are read raw (-z), since Git quotes
-# non-ASCII ones otherwise, and renames count as both paths.
+# A change to the checks, or to a file that changes what they scan (ignore files,
+# gitleaks config, and pyproject.toml, which holds the mypy, Bandit, and pytest
+# settings), must still catch what the checks exist for. Names are read raw (-z),
+# since Git quotes non-ASCII ones otherwise, and renames count as both paths.
 changes_checks=0
 while IFS= read -r -d '' path; do
   case "$path" in
     scripts/* | .githooks/* | .gitignore | */.gitignore | .semgrepignore | */.semgrepignore | \
-      .gitleaks.toml | */.gitleaks.toml | .gitleaksignore | */.gitleaksignore)
+      .gitleaks.toml | */.gitleaks.toml | .gitleaksignore | */.gitleaksignore | \
+      pyproject.toml | */pyproject.toml)
       changes_checks=1
       ;;
   esac
