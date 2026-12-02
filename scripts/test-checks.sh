@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Shows that the checks catch what they exist for (ADR 0004: guards are proven).
 # Runs the real hooks and check.sh against planted problems in a throwaway copy
-# of the working tree. The pre-commit hook runs this when scripts/ or .githooks/
-# change. Prints nothing when every case behaves; exits 1 and explains otherwise.
+# of the working tree. The pre-commit hook runs this when the checks, or a file
+# that changes what they scan, change; the hook lists which. Prints nothing when
+# every case behaves; exits 1 and explains otherwise.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
 source scripts/lib.sh
