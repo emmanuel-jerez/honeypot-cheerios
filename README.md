@@ -41,6 +41,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Host connected by cable to its site network, with an address from DHCP. It moved to Site 1 on November 25
 - [x] Firewall and remote access decided on December 2 (Emmanuel and Oscar): OPNsense as the firewall ([ADR 0005](docs/adr/0005-opnsense-firewall.md)), and Tailscale on OPNsense for reaching the management network from Site 2, moving to OpenVPN with two-factor login later ([ADR 0006](docs/adr/0006-remote-access.md))
 - [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
+- [x] Portal backend skeleton: Django 6.1 and Ninja on Python 3.15, Postgres 18, login required by default (Emmanuel). See [portal/backend](portal/backend/README.md)
 - [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
 - [x] Lab bridges created and IPv6 turned off on the host, December 8 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 1)
 - [x] OPNsense VM built, updated to 26.7.11, and hardened, December 8–9 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) steps 2–6)
@@ -52,7 +53,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [ ] Check the home-network block rule on each of the four lab networks (Oscar, Tuesday, December 15). The interfaces and the `SITE1_HOME` alias exist; the rules are unverified. Then the lab isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) steps 7–8). The snapshot and encrypted config backup are done
 - [ ] Emmanuel confirms MFA is on for his Tailscale sign-in account. Oscar's is on
 - [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
-- [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
+- [ ] Portal: SvelteKit skeleton and Synthea data (Emmanuel)
 
 ### Checkpoints
 
@@ -175,6 +176,7 @@ Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstat
 | [docs/schedule.html](docs/schedule.html) | Interactive Gantt chart of the plan |
 | [docs/adr/](docs/adr/README.md) | Decision records |
 | [docs/hardware/](docs/hardware/lab-workstation.md) | Lab machine parts, without identifiers |
+| [portal/backend/](portal/backend/README.md) | The portal's Django API |
 | [scripts/](scripts/) and [.githooks/](.githooks/) | The local checks: `setup.sh` once per clone, then `check.sh`; the hooks run them ([ADR 0004](docs/adr/0004-local-checks.md)) |
 | [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions: the OPNsense firewall VM, then remote access through Tailscale |
 
