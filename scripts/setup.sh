@@ -11,7 +11,7 @@ if [ "$(uname -s)" != Linux ] || ! grep -qi '^ID=ubuntu' /etc/os-release 2>/dev/
 fi
 
 missing=()
-for tool in git curl tar sha256sum uv; do
+for tool in git curl tar sha256sum uv docker; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [ "${#missing[@]}" -gt 0 ]; then
@@ -72,7 +72,14 @@ if [ ! -f "$semgrep_venv/.complete" ]; then
   touch "$semgrep_venv/.complete"
 fi
 
+# The backend's Python and packages, exactly as locked. uv downloads Python if needed.
+(cd "$backend_dir" && uv sync --quiet --locked)
+
+if ! docker image inspect "$postgres_image" >/dev/null 2>&1; then
+  docker pull --quiet "$postgres_image" >/dev/null
+fi
+
 # A relative path, so each worktree runs its own branch's hooks.
 git config core.hooksPath .githooks
 
-echo "setup: hooks on; gitleaks $gitleaks_version, Semgrep $semgrep_version, and its rules ready."
+echo "setup: hooks on; gitleaks $gitleaks_version, Semgrep $semgrep_version and its rules, the backend environment, and Postgres for tests ready."
