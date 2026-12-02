@@ -128,6 +128,14 @@ expect "pre-commit reruns the guard tests when scripts/ changes" 1 "guard tests 
 git -C "$repo" reset --quiet
 git -C "$repo" mv .githooks/pre-push moved-pre-push
 expect "pre-commit reruns the guard tests when a file moves out of .githooks/" 1 "guard tests ran" .githooks/pre-commit
+git -C "$repo" reset --quiet
+for path in "scripts/café.sh" ".gitleaks.toml" ".gitleaksignore" "app/.semgrepignore" "app/.gitignore"; do
+  mkdir -p "$repo/$(dirname -- "$path")"
+  printf '# test\n' >"$repo/$path"
+  git -C "$repo" add -- "$path"
+  expect "pre-commit reruns the guard tests when $path changes" 1 "guard tests ran" .githooks/pre-commit
+  git -C "$repo" reset --quiet
+done
 
 if [ "$failures" -gt 0 ]; then
   echo "test-checks: $failures case(s) failed."

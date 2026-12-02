@@ -64,4 +64,4 @@ models/
 .vscode/
 
 # Check tools downloaded by scripts/setup.sh (ADR 0004)
-.tools/
+/.tools

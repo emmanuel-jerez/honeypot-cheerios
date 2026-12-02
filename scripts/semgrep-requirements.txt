@@ -1,6 +1,6 @@
 # Semgrep and its dependencies, pinned by hash for scripts/setup.sh (ADR 0004).
-# Regenerate after changing semgrep_version in scripts/lib.sh:
-#   echo "semgrep==VERSION" | uv pip compile --universal --generate-hashes --python-version 3.14 --no-header - -o scripts/semgrep-requirements.txt
+# Regenerate after changing semgrep_version in scripts/lib.sh, keeping these comment lines:
+#   echo "semgrep==VERSION" | uv pip compile --universal --generate-hashes --python-version 3.14 --no-header -
 annotated-types==0.8.0 \
     --hash=sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7 \
     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
