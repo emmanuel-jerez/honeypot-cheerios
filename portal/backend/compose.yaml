@@ -1,0 +1,17 @@
+# A local Postgres for running the portal by hand (tests make their own; see
+# scripts/with-test-db.sh). It reads the POSTGRES_ values from .env, listens on
+# 127.0.0.1 only, and keeps its data in a named volume. Same image as the tests.
+services:
+  db:
+    image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - portal-db:/var/lib/postgresql
+
+volumes:
+  portal-db:
