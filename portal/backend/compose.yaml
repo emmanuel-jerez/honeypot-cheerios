@@ -12,6 +12,10 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - portal-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "${POSTGRES_USER}"]
+      interval: 1s
+      retries: 30
 
 volumes:
   portal-db:

@@ -7,15 +7,15 @@ The patient portal's API: Django 6.1 and Django Ninja on Python 3.15, with Postg
 From the repository root, run `scripts/setup.sh` once. Then, in `portal/backend`:
 
 ```sh
-cp .env.example .env          # then replace the placeholder values
-docker compose up -d db       # local Postgres on 127.0.0.1
-set -a; . ./.env; set +a      # load the settings into this shell
+cp .env.example .env            # then replace the placeholder values
+docker compose up -d --wait db  # local Postgres on 127.0.0.1, ready to use
+set -a; . ./.env; set +a        # load the settings into this shell
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
-The API is at <http://127.0.0.1:8000/api/>, the admin at `/api/admin/`, and, with `DJANGO_DEBUG=true`, the interactive docs at `/api/docs`.
+The API's endpoints are under <http://127.0.0.1:8000/api/>, such as `/api/me`; the admin is at `/api/admin/`, and, with `DJANGO_DEBUG=true`, the interactive docs at `/api/docs`.
 
 ## What is set up so far
 
@@ -28,4 +28,4 @@ Login, logout, and the permission table for every endpoint and viewer come next.
 
 ## Checks
 
-`scripts/check.sh` at the repository root runs mypy (strict, with django-stubs), Bandit, Django's system checks, a missing-migration check, and the tests. The tests run against a throwaway Postgres in Docker that `scripts/with-test-db.sh` creates and deletes on each run.
+`scripts/check.sh` at the repository root checks that `uv.lock` matches `pyproject.toml`, then runs mypy (strict, with django-stubs), Bandit, Django's system checks, a missing-migration check, and the tests. The tests run against a throwaway Postgres in Docker that `scripts/with-test-db.sh` creates and deletes on each run.

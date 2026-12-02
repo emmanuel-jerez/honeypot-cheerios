@@ -30,9 +30,11 @@ semgrep_rules_dir="$tools_dir/semgrep-rules-$semgrep_rules_commit"
 # Installed from scripts/semgrep-requirements.txt, where every package is pinned by hash.
 semgrep_venv="$tools_dir/semgrep-$semgrep_version"
 
-# Runs a command in the portal backend's environment, from its lockfile, offline.
+# Runs a command in the portal backend's environment, offline. --locked refuses a
+# lockfile that no longer matches pyproject.toml, so a version bumped without
+# relocking can't pass on the old version.
 backend() {
-  (cd "$backend_dir" && uv run --frozen --offline --quiet "$@")
+  (cd "$backend_dir" && uv run --locked --offline --quiet "$@")
 }
 
 semgrep() {
@@ -53,17 +55,29 @@ copy_commit_files() {
 }
 
 # Fails with the next step when setup hasn't run, so a missing tool never looks like a pass.
+# The pre-push hook needs only gitleaks: require_tools secrets.
 require_tools() {
   local missing=()
   [ -x "$gitleaks_bin" ] || missing+=("gitleaks $gitleaks_version")
+  if [ "${1:-}" = secrets ]; then
+    report_missing "${missing[@]}"
+    return
+  fi
   [ -f "$semgrep_rules_dir/.complete" ] || missing+=("Semgrep rules")
   [ -f "$semgrep_venv/.complete" ] || missing+=("Semgrep $semgrep_version")
   command -v uv >/dev/null 2>&1 || missing+=("uv")
-  docker image inspect "$postgres_image" >/dev/null 2>&1 || missing+=("the Postgres test image")
-  if [ "${#missing[@]}" -gt 0 ]; then
-    local list
-    list=$(printf '%s, ' "${missing[@]}")
-    printf 'Missing: %s. Run scripts/setup.sh first.\n' "${list%, }" >&2
+  if ! docker info >/dev/null 2>&1; then
+    echo "Docker isn't running, or this user can't reach it; the tests need it for their database." >&2
     return 1
   fi
+  docker image inspect "$postgres_image" >/dev/null 2>&1 || missing+=("the Postgres test image")
+  report_missing "${missing[@]}"
+}
+
+report_missing() {
+  [ "$#" -eq 0 ] && return 0
+  local list
+  list=$(printf '%s, ' "$@")
+  printf 'Missing: %s. Run scripts/setup.sh first.\n' "${list%, }" >&2
+  return 1
 }
