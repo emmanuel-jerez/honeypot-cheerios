@@ -19,10 +19,21 @@ semgrep_rules_commit=a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
 semgrep_rules_sha256=e5a7ec33035fc7707b87385cb99e1228c76b1604efe5439e92891f3005714cc3
 semgrep_rule_packs=(python javascript typescript bash yaml dockerfile)
 
+# The portal's database for tests, by digest. Major version 18 matches what the
+# lab VM's Ubuntu packages, so tests run against what the lab runs.
+postgres_image=postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+
+backend_dir="$repo_root/portal/backend"
+
 gitleaks_bin="$tools_dir/gitleaks-$gitleaks_version/gitleaks"
 semgrep_rules_dir="$tools_dir/semgrep-rules-$semgrep_rules_commit"
 # Installed from scripts/semgrep-requirements.txt, where every package is pinned by hash.
 semgrep_venv="$tools_dir/semgrep-$semgrep_version"
+
+# Runs a command in the portal backend's environment, from its lockfile, offline.
+backend() {
+  (cd "$backend_dir" && uv run --frozen --offline --quiet "$@")
+}
 
 semgrep() {
   SEMGREP_SEND_METRICS=off "$semgrep_venv/bin/semgrep" "$@"
@@ -47,6 +58,8 @@ require_tools() {
   [ -x "$gitleaks_bin" ] || missing+=("gitleaks $gitleaks_version")
   [ -f "$semgrep_rules_dir/.complete" ] || missing+=("Semgrep rules")
   [ -f "$semgrep_venv/.complete" ] || missing+=("Semgrep $semgrep_version")
+  command -v uv >/dev/null 2>&1 || missing+=("uv")
+  docker image inspect "$postgres_image" >/dev/null 2>&1 || missing+=("the Postgres test image")
   if [ "${#missing[@]}" -gt 0 ]; then
     local list
     list=$(printf '%s, ' "${missing[@]}")
