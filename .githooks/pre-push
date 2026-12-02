@@ -6,11 +6,10 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 source scripts/lib.sh
 require_tools || exit 1
 
-zero=0000000000000000000000000000000000000000
 status=0
 # Git sends one line per ref: <local ref> <local sha> <remote ref> <remote sha>.
 while read -r _ local_sha _ _; do
-  [ "$local_sha" = "$zero" ] && continue  # a deletion pushes no commits
+  [[ "$local_sha" =~ ^0+$ ]] && continue  # a deletion pushes no commits
   if ! output=$("$gitleaks_bin" git --no-banner --redact --log-level warn --log-opts="$local_sha" . 2>&1); then
     printf '%s\n' "$output"
     status=1

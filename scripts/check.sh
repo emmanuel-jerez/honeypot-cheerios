@@ -40,13 +40,10 @@ shell_syntax() {
 # gitleaks scans a copy of exactly the files Git would commit, so ignored files
 # such as .env, which hold real credentials by design, stay out of it.
 secrets() {
-  local file
-  while IFS= read -r -d '' file; do
-    [ -f "$file" ] || continue
-    mkdir -p "$scan_dir/$(dirname "$file")"
-    cp -p "$file" "$scan_dir/$file"
-  done < <(git ls-files -z --cached --others --exclude-standard)
-  (cd "$scan_dir" && "$gitleaks_bin" dir --no-banner --redact --log-level warn .)
+  local status=0
+  copy_commit_files "$scan_dir" || { echo "could not copy every file to scan"; status=1; }
+  (cd "$scan_dir" && "$gitleaks_bin" dir --no-banner --redact --log-level warn .) || status=1
+  return "$status"
 }
 
 code_scan() {

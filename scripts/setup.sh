@@ -25,7 +25,9 @@ case "$(uname -m)" in
   *) echo "setup: unsupported processor $(uname -m)." >&2; exit 1 ;;
 esac
 
-download_dir=$(mktemp -d)
+mkdir -p "$tools_dir"
+# Inside .tools/, so finished folders move into place in one step on the same disk.
+download_dir=$(mktemp -d "$tools_dir/.download.XXXXXX")
 trap 'rm -rf "$download_dir"' EXIT
 
 # Downloads a file and refuses it unless its SHA-256 matches the pinned value.
@@ -38,28 +40,37 @@ fetch() {
   fi
 }
 
-mkdir -p "$tools_dir"
-
 if [ ! -x "$gitleaks_bin" ]; then
   archive="$download_dir/gitleaks.tar.gz"
   fetch "https://github.com/gitleaks/gitleaks/releases/download/v$gitleaks_version/gitleaks_${gitleaks_version}_linux_$arch.tar.gz" \
     "$gitleaks_sha256" "$archive"
+  tar -xzf "$archive" -C "$download_dir" --no-same-owner gitleaks
   mkdir -p "$(dirname "$gitleaks_bin")"
-  tar -xzf "$archive" -C "$(dirname "$gitleaks_bin")" gitleaks
+  mv "$download_dir/gitleaks" "$gitleaks_bin"
 fi
 
-if [ ! -d "$semgrep_rules_dir" ]; then
+if [ ! -f "$semgrep_rules_dir/.complete" ]; then
   archive="$download_dir/semgrep-rules.tar.gz"
   fetch "https://codeload.github.com/semgrep/semgrep-rules/tar.gz/$semgrep_rules_commit" \
     "$semgrep_rules_sha256" "$archive"
   mkdir -p "$download_dir/rules"
-  tar -xzf "$archive" -C "$download_dir/rules" --strip-components=1
+  tar -xzf "$archive" -C "$download_dir/rules" --strip-components=1 --no-same-owner
+  touch "$download_dir/rules/.complete"
+  rm -rf "$semgrep_rules_dir"
   mv "$download_dir/rules" "$semgrep_rules_dir"
 fi
 
-# Fills uv's cache, so check.sh can run Semgrep offline.
-SEMGREP_SEND_METRICS=off uv tool run --quiet --python "$semgrep_python" \
-  --from "semgrep==$semgrep_version" semgrep --version >/dev/null
+# Semgrep and every dependency come from the hash-pinned list, so each clone gets
+# the same verified packages. uv downloads Python 3.14 if it is missing.
+# Built in place, because a virtual environment can't be moved; the marker file
+# shows it finished.
+if [ ! -f "$semgrep_venv/.complete" ]; then
+  rm -rf "$semgrep_venv"
+  uv venv --quiet --python "$semgrep_python" "$semgrep_venv"
+  uv pip install --quiet --require-hashes --python "$semgrep_venv/bin/python" \
+    -r scripts/semgrep-requirements.txt
+  touch "$semgrep_venv/.complete"
+fi
 
 # A relative path, so each worktree runs its own branch's hooks.
 git config core.hooksPath .githooks

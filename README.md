@@ -40,11 +40,11 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Proxmox VE 9.2 installed on a 256 GB NVMe SSD and fully updated on November 18 (Emmanuel and Oscar). The first drive was faulty; the install succeeded on its replacement
 - [x] Host connected by cable to the network at its current site, with an address from DHCP
 - [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
+- [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
 
 **Still open**
 
 - [ ] Isolated lab networks and the firewall VM (Oscar)
-- [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints

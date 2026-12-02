@@ -21,18 +21,32 @@ semgrep_rule_packs=(python javascript typescript bash yaml dockerfile)
 
 gitleaks_bin="$tools_dir/gitleaks-$gitleaks_version/gitleaks"
 semgrep_rules_dir="$tools_dir/semgrep-rules-$semgrep_rules_commit"
+# Installed from scripts/semgrep-requirements.txt, where every package is pinned by hash.
+semgrep_venv="$tools_dir/semgrep-$semgrep_version"
 
 semgrep() {
-  SEMGREP_SEND_METRICS=off uv tool run --offline --quiet --python "$semgrep_python" \
-    --from "semgrep==$semgrep_version" semgrep "$@"
+  SEMGREP_SEND_METRICS=off "$semgrep_venv/bin/semgrep" "$@"
+}
+
+# Copies the files Git would commit (tracked, plus new files it doesn't ignore)
+# into <dest>, keeping symlinks as links, as Git stores them. Fails if any copy fails,
+# so a file is never silently left out of a scan.
+copy_commit_files() {
+  local dest=$1 file status=0
+  while IFS= read -r -d '' file; do
+    [ -e "$file" ] || [ -L "$file" ] || continue  # deleted from the working tree
+    mkdir -p -- "$dest/$(dirname -- "$file")" &&
+      cp -P -p -- "$file" "$dest/$file" || status=1
+  done < <(git ls-files -z --cached --others --exclude-standard)
+  return "$status"
 }
 
 # Fails with the next step when setup hasn't run, so a missing tool never looks like a pass.
 require_tools() {
   local missing=()
   [ -x "$gitleaks_bin" ] || missing+=("gitleaks $gitleaks_version")
-  [ -d "$semgrep_rules_dir" ] || missing+=("Semgrep rules")
-  command -v uv >/dev/null 2>&1 || missing+=("uv")
+  [ -f "$semgrep_rules_dir/.complete" ] || missing+=("Semgrep rules")
+  [ -f "$semgrep_venv/.complete" ] || missing+=("Semgrep $semgrep_version")
   if [ "${#missing[@]}" -gt 0 ]; then
     local list
     list=$(printf '%s, ' "${missing[@]}")

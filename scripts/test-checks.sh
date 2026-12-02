@@ -20,28 +20,30 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
 mkdir -p "$repo"
-while IFS= read -r -d '' file; do
-  [ -f "$file" ] || continue
-  mkdir -p "$repo/$(dirname "$file")"
-  cp -p "$file" "$repo/$file"
-done < <(git ls-files -z --cached --others --exclude-standard)
+copy_commit_files "$repo" || { echo "test-checks: could not copy the working tree"; exit 1; }
 ln -s "$tools_dir" "$repo/.tools"
 git -C "$repo" init --quiet -b main
 git -C "$repo" add -A
 git -C "$repo" commit --quiet -m baseline
+baseline=$(git -C "$repo" rev-parse HEAD)
 
 # A random token in GitHub's format, made at run time so no file here holds one.
 fake_token() {
   printf 'ghp_%s' "$(LC_ALL=C tr -dc 'A-Za-z0-9' < <(head -c 600 /dev/urandom) | head -c 36)"
 }
 
-# expect <name> <exit status> <text the output must contain, or ""> <command...>
+# expect <name> <exit status> <texts the output must all contain, joined by "|", or ""> <command...>
 expect() {
-  local name=$1 want_status=$2 want_text=$3 output status
+  local name=$1 want_status=$2 want_text=$3 output status text missing=0
   shift 3
   output=$(cd "$repo" && "$@" 2>&1)
   status=$?
-  if [ "$status" -ne "$want_status" ] || { [ -n "$want_text" ] && ! grep -qF -- "$want_text" <<<"$output"; }; then
+  if [ -n "$want_text" ]; then
+    while IFS= read -r -d '|' text; do
+      grep -qF -- "$text" <<<"$output" || missing=1
+    done <<<"$want_text|"
+  fi
+  if [ "$status" -ne "$want_status" ] || [ "$missing" -ne 0 ]; then
     failures=$((failures + 1))
     printf 'FAIL: %s (exit %s, wanted %s%s)\n%s\n\n' "$name" "$status" "$want_status" \
       "${want_text:+ and \"$want_text\"}" "$output"
@@ -53,12 +55,14 @@ push_line() { printf 'refs/heads/main %s refs/heads/main %s\n' "$1" "$zero"; }
 
 # Clean tree: everything passes, and check.sh leaves ignored files such as .env alone.
 printf 'GITHUB_TOKEN=%s\n' "$(fake_token)" >"$repo/.env"
+mkdir -p "$repo/.venv"
+printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, shell=True)\n' >"$repo/.venv/unsafe.py"
 printf 'clean\n' >"$repo/notes.txt"
 git -C "$repo" add notes.txt
-expect "pre-commit passes a clean change, with a secret only in .env" 0 "" .githooks/pre-commit
+expect "pre-commit passes a clean change, with problems only in ignored files" 0 "" .githooks/pre-commit
 expect "pre-push passes on clean history" 0 "" bash -c "$(declare -f push_line); zero=$zero; push_line \$(git rev-parse HEAD) | .githooks/pre-push"
 git -C "$repo" reset --quiet
-rm "$repo/.env" "$repo/notes.txt"
+rm -r "$repo/.env" "$repo/.venv" "$repo/notes.txt"
 
 # A staged secret is refused before any commit exists.
 printf 'token = "%s"\n' "$(fake_token)" >"$repo/config.py"
@@ -73,13 +77,28 @@ printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, sh
 expect "check reports an untracked secret and unsafe code" 1 "check failed: secret scan (gitleaks), code scan (Semgrep)" scripts/check.sh
 rm "$repo/leak.txt" "$repo/unsafe.py"
 
+# Odd names and folders other tools skip by default are still checked: a file
+# named like an option, and code under tests/, which Semgrep would skip on its own.
+printf 'token = "%s"\n' "$(fake_token)" >"$repo/-leak.txt"
+mkdir -p "$repo/tests"
+printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, shell=True)\n' >"$repo/tests/unsafe.py"
+# A file the scan can't read fails the check instead of being skipped.
+printf 'clean\n' >"$repo/unreadable.txt"
+chmod 000 "$repo/unreadable.txt"
+expect "check finds a secret in a file named like an option, code under tests/, and an unreadable file" 1 \
+  "check failed: secret scan (gitleaks), code scan (Semgrep)|leaks found|could not copy every file to scan" scripts/check.sh
+rm -rf -- "$repo/-leak.txt" "$repo/tests" "$repo/unreadable.txt"
+
 # A secret committed without the hook, then deleted, is still in the history being pushed.
 printf 'token = "%s"\n' "$(fake_token)" >"$repo/old.py"
 git -C "$repo" add old.py
 git -C "$repo" commit --quiet -m "add a secret"
 git -C "$repo" rm --quiet old.py
 git -C "$repo" commit --quiet -m "delete it again"
-expect "pre-push refuses a secret in history" 1 "likely secret in the history being pushed" bash -c "$(declare -f push_line); zero=$zero; push_line \$(git rev-parse HEAD) | .githooks/pre-push"
+secret_tip=$(git -C "$repo" rev-parse HEAD)
+# Pushed by name from another branch, so the hook must scan what is pushed, not HEAD.
+git -C "$repo" checkout --quiet -b clean "$baseline"
+expect "pre-push refuses a secret in the pushed branch's history" 1 "likely secret in the history being pushed" bash -c "$(declare -f push_line); zero=$zero; push_line $secret_tip | .githooks/pre-push"
 
 if [ "$failures" -gt 0 ]; then
   echo "test-checks: $failures case(s) failed."

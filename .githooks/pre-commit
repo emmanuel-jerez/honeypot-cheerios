@@ -14,7 +14,10 @@ if ! output=$("$gitleaks_bin" git --pre-commit --staged --no-banner --redact --l
 fi
 
 # A change to the checks themselves must still catch what they exist for.
-if git diff --cached --name-only | grep -qE '^(scripts/|\.githooks/)'; then
+# The list is read whole before matching: a matcher that stops early would make
+# git fail with a broken pipe on a large commit and skip the tests.
+staged=$(git diff --cached --name-only --no-renames)
+if grep -qE '^(scripts/|\.githooks/|\.semgrepignore$)' <<<"$staged"; then
   if ! output=$(scripts/test-checks.sh 2>&1); then
     printf '%s\n\npre-commit: the checks no longer catch what they exist for, so nothing was committed.\n' "$output"
     exit 1
