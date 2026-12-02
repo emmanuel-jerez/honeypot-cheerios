@@ -83,8 +83,13 @@ rm "$repo/config.py"
 printf 'token = "%s"\n' "$(fake_token)" >"$repo/leak.txt"
 printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, shell=True)\n' >"$repo/unsafe.py"
 printf 'if then\n' >"$repo/scripts/broken.sh"
-expect "check reports broken shell, an untracked secret, and unsafe code" 1 "check failed: shell syntax, secret scan (gitleaks), code scan (Semgrep)" scripts/check.sh
+# A Django warning alone (admin.W411: the admin needs the request context
+# processor) fails the check; makemigrations would only print it.
+cp "$repo/portal/backend/config/settings.py" "$work/settings.py.orig"
+sed -i '/"django.template.context_processors.request",/d' "$repo/portal/backend/config/settings.py"
+expect "check reports broken shell, an untracked secret, unsafe code, and a Django warning" 1 "check failed: shell syntax, secret scan (gitleaks), code scan (Semgrep), Django checks" scripts/check.sh
 rm "$repo/leak.txt" "$repo/unsafe.py" "$repo/scripts/broken.sh"
+cp "$work/settings.py.orig" "$repo/portal/backend/config/settings.py"
 
 # Odd names and folders other tools skip by default are still checked: a file
 # named like an option, and code under tests/, which Semgrep would skip on its own.
