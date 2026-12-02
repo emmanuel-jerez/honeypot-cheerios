@@ -1,0 +1,56 @@
+# Shared settings for setup.sh, check.sh, and the Git hooks (ADR 0004).
+# Sourced, not run. Ubuntu only: the project develops on Ubuntu, on x86-64 or ARM.
+
+repo_root=$(git rev-parse --show-toplevel)
+tools_dir="$repo_root/.tools"
+
+# Pinned tools. Change a version and its checksums together, after checking the
+# release's advisories (AGENTS.md, "Stack").
+gitleaks_version=8.30.1
+# From gitleaks_8.30.1_checksums.txt on the GitHub release.
+gitleaks_sha256_x64=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+gitleaks_sha256_arm64=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+semgrep_version=1.187.0
+# Semgrep doesn't list Python 3.15 yet, so it runs in its own Python 3.14 environment.
+semgrep_python=3.14
+# Semgrep's community rules, fetched at setup from a pinned commit and never
+# committed: their license doesn't allow distributing them.
+semgrep_rules_commit=a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
+semgrep_rules_sha256=e5a7ec33035fc7707b87385cb99e1228c76b1604efe5439e92891f3005714cc3
+semgrep_rule_packs=(python javascript typescript bash yaml dockerfile)
+
+gitleaks_bin="$tools_dir/gitleaks-$gitleaks_version/gitleaks"
+semgrep_rules_dir="$tools_dir/semgrep-rules-$semgrep_rules_commit"
+# Installed from scripts/semgrep-requirements.txt, where every package is pinned by hash.
+semgrep_venv="$tools_dir/semgrep-$semgrep_version"
+
+semgrep() {
+  SEMGREP_SEND_METRICS=off "$semgrep_venv/bin/semgrep" "$@"
+}
+
+# Copies the files Git would commit (tracked, plus new files it doesn't ignore)
+# into <dest>, keeping symlinks as links, as Git stores them. Fails if any copy fails,
+# so a file is never silently left out of a scan.
+copy_commit_files() {
+  local dest=$1 file status=0
+  while IFS= read -r -d '' file; do
+    [ -e "$file" ] || [ -L "$file" ] || continue  # deleted from the working tree
+    mkdir -p -- "$dest/$(dirname -- "$file")" &&
+      cp -P -p -- "$file" "$dest/$file" || status=1
+  done < <(git ls-files -z --cached --others --exclude-standard)
+  return "$status"
+}
+
+# Fails with the next step when setup hasn't run, so a missing tool never looks like a pass.
+require_tools() {
+  local missing=()
+  [ -x "$gitleaks_bin" ] || missing+=("gitleaks $gitleaks_version")
+  [ -f "$semgrep_rules_dir/.complete" ] || missing+=("Semgrep rules")
+  [ -f "$semgrep_venv/.complete" ] || missing+=("Semgrep $semgrep_version")
+  if [ "${#missing[@]}" -gt 0 ]; then
+    local list
+    list=$(printf '%s, ' "${missing[@]}")
+    printf 'Missing: %s. Run scripts/setup.sh first.\n' "${list%, }" >&2
+    return 1
+  fi
+}

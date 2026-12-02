@@ -62,3 +62,6 @@ models/
 .DS_Store
 .idea/
 .vscode/
+
+# Check tools downloaded by scripts/setup.sh (ADR 0004)
+/.tools
