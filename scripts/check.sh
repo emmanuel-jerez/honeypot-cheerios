@@ -54,9 +54,27 @@ code_scan() {
   semgrep scan --metrics=off --disable-version-check --error --quiet "${configs[@]}" .
 }
 
+# The settings refuse to load without a secret key, so the checks get a throwaway one.
+check_secret_key=$(LC_ALL=C tr -dc 'A-Za-z0-9' < <(head -c 300 /dev/urandom) | head -c 50)
+export DJANGO_SECRET_KEY="$check_secret_key"
+
+python_types() { backend mypy .; }
+python_security() { backend bandit -c pyproject.toml -r . -q; }
+# System checks, migrations that match the models, and the tests, against a throwaway Postgres.
+django_checks() {
+  scripts/with-test-db.sh bash -c 'source scripts/lib.sh &&
+    backend python manage.py check --fail-level WARNING &&
+    backend python manage.py makemigrations --check --dry-run'
+}
+python_tests() { scripts/with-test-db.sh bash -c 'source scripts/lib.sh && backend pytest -q -p no:cacheprovider'; }
+
 step "shell syntax" shell_syntax
 step "secret scan (gitleaks)" secrets
 step "code scan (Semgrep)" code_scan
+step "Python types (mypy)" python_types
+step "Python security (Bandit)" python_security
+step "Django checks" django_checks
+step "Python tests (pytest)" python_tests
 
 if [ "${#failed[@]}" -gt 0 ]; then
   summary=$(printf '%s, ' "${failed[@]}")

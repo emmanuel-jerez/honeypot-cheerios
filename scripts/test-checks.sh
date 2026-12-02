@@ -109,6 +109,19 @@ secret_tip=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" checkout --quiet -b clean "$baseline"
 expect "pre-push refuses a secret in the pushed branch's history" 1 "likely secret in the history being pushed" bash -c "$(declare -f push_line); zero=$zero; push_line $secret_tip | .githooks/pre-push"
 
+# The backend's checks each catch their own kind of mistake: a type error, a
+# weak hash, a model change without a migration, and a failing test.
+backend="$repo/portal/backend"
+cp "$backend/accounts/models.py" "$work/models.py.orig"
+printf 'def broken() -> int:\n    return "not an int"\n' >"$backend/accounts/planted_types.py"
+printf 'import hashlib\n\n\ndef digest(data: bytes) -> str:\n    return hashlib.md5(data).hexdigest()\n' >"$backend/accounts/planted_security.py"
+printf '    nickname = models.CharField(max_length=10, default="")\n' >>"$backend/accounts/models.py"
+printf 'def test_planted() -> None:\n    assert 1 == 2\n' >"$backend/tests/test_planted.py"
+expect "check reports a type error, a weak hash, a missing migration, and a failing test" 1 \
+  "Python types (mypy)|Python security (Bandit)|Django checks|Python tests (pytest)" scripts/check.sh
+rm "$backend/accounts/planted_types.py" "$backend/accounts/planted_security.py" "$backend/tests/test_planted.py"
+cp "$work/models.py.orig" "$backend/accounts/models.py"
+
 # Run from a hook, this script must leave the real repository alone. Point Git's
 # variables at a decoy repository and check that it gets no commit and no staged file.
 decoy="$work/decoy"
