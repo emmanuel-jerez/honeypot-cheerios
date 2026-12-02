@@ -17,7 +17,7 @@ fi
 # The list is read whole before matching: a matcher that stops early would make
 # git fail with a broken pipe on a large commit and skip the tests.
 staged=$(git diff --cached --name-only --no-renames)
-if grep -qE '^(scripts/|\.githooks/|\.semgrepignore$)' <<<"$staged"; then
+if grep -qE '^(scripts/|\.githooks/|\.semgrepignore$|\.gitignore$)' <<<"$staged"; then
   if ! output=$(scripts/test-checks.sh 2>&1); then
     printf '%s\n\npre-commit: the checks no longer catch what they exist for, so nothing was committed.\n' "$output"
     exit 1

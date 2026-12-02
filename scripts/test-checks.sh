@@ -8,6 +8,11 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 source scripts/lib.sh
 require_tools || exit 1
 
+# A hook exports variables such as GIT_DIR and GIT_INDEX_FILE that point at the
+# real repository. Clear them, or the throwaway commits below would land there.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 repo="$work/repo"
@@ -26,6 +31,8 @@ git -C "$repo" init --quiet -b main
 git -C "$repo" add -A
 git -C "$repo" commit --quiet -m baseline
 baseline=$(git -C "$repo" rev-parse HEAD)
+# Used by the decoy case below: stop once the throwaway repository exists.
+[ "${1:-}" = --baseline-only ] && exit 0
 
 # A random token in GitHub's format, made at run time so no file here holds one.
 fake_token() {
@@ -74,8 +81,9 @@ rm "$repo/config.py"
 # check.sh scans new files Git would commit, runs every step, and names each failure.
 printf 'token = "%s"\n' "$(fake_token)" >"$repo/leak.txt"
 printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, shell=True)\n' >"$repo/unsafe.py"
-expect "check reports an untracked secret and unsafe code" 1 "check failed: secret scan (gitleaks), code scan (Semgrep)" scripts/check.sh
-rm "$repo/leak.txt" "$repo/unsafe.py"
+printf 'if then\n' >"$repo/scripts/broken.sh"
+expect "check reports broken shell, an untracked secret, and unsafe code" 1 "check failed: shell syntax, secret scan (gitleaks), code scan (Semgrep)" scripts/check.sh
+rm "$repo/leak.txt" "$repo/unsafe.py" "$repo/scripts/broken.sh"
 
 # Odd names and folders other tools skip by default are still checked: a file
 # named like an option, and code under tests/, which Semgrep would skip on its own.
@@ -99,6 +107,27 @@ secret_tip=$(git -C "$repo" rev-parse HEAD)
 # Pushed by name from another branch, so the hook must scan what is pushed, not HEAD.
 git -C "$repo" checkout --quiet -b clean "$baseline"
 expect "pre-push refuses a secret in the pushed branch's history" 1 "likely secret in the history being pushed" bash -c "$(declare -f push_line); zero=$zero; push_line $secret_tip | .githooks/pre-push"
+
+# Run from a hook, this script must leave the real repository alone. Point Git's
+# variables at a decoy repository and check that it gets no commit and no staged file.
+decoy="$work/decoy"
+git init --quiet "$decoy"
+expect "test-checks ignores the Git variables a hook exports" 0 "" \
+  env GIT_DIR="$decoy/.git" GIT_INDEX_FILE="$decoy/.git/index" scripts/test-checks.sh --baseline-only
+if git -C "$decoy" rev-parse --quiet --verify HEAD >/dev/null || [ -n "$(git -C "$decoy" ls-files)" ]; then
+  failures=$((failures + 1))
+  echo "FAIL: test-checks wrote to the repository its caller's Git variables point at"
+fi
+
+# The pre-commit hook reruns these tests when the checks change, including a file
+# renamed out of them. A stand-in that always fails shows whether it ran.
+git -C "$repo" checkout --quiet main
+printf '#!/usr/bin/env bash\necho "guard tests ran"\nexit 1\n' >"$repo/scripts/test-checks.sh"
+git -C "$repo" add scripts/test-checks.sh
+expect "pre-commit reruns the guard tests when scripts/ changes" 1 "guard tests ran" .githooks/pre-commit
+git -C "$repo" reset --quiet
+git -C "$repo" mv .githooks/pre-push moved-pre-push
+expect "pre-commit reruns the guard tests when a file moves out of .githooks/" 1 "guard tests ran" .githooks/pre-commit
 
 if [ "$failures" -gt 0 ]; then
   echo "test-checks: $failures case(s) failed."
