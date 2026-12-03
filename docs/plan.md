@@ -1,22 +1,22 @@
 # Project plan
 
-As of 2026-11-10; portal, checks, and open questions updated 2026-12-01. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
+As of 2026-11-10; portal, checks, and open questions updated 2026-12-01; firewall, remote access, and the move to Site 1 updated 2026-12-02. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
 
 This file is the project's source for the plan from here on.
 
 ## The lab: a small clinic
 
-All projects run in one lab on a shared workstation running Proxmox VE ([ADR 0001](adr/0001-proxmox-ve-hypervisor.md)).
+All projects run in one lab on a shared workstation running Proxmox VE ([ADR 0001](adr/0001-proxmox-ve-hypervisor.md)). Since November 25, 2026, the workstation has been at Site 1; Emmanuel works from Site 2.
 
 | Network | What's on it |
 |---|---|
-| Management | Proxmox web interface. Reachable only from our laptops, never the internet |
+| Management | Proxmox and OPNsense web interfaces. Reachable only from our laptops, from either site, through Tailscale on OPNsense ([ADR 0006](adr/0006-remote-access.md)); never the open internet |
 | Servers | Active Directory domain controller, patient portal (Django Ninja and SvelteKit), Postgres, Wazuh manager |
 | Clinic users | Windows clients |
 | AI | Local model server and its authenticating proxy |
 | Attacker | Kali or similar, plus OWASP Juice Shop as a deliberately vulnerable target |
 
-- **Oscar:** Proxmox host and networks, firewall (FortiGate VM trial or OPNsense), Active Directory, Entra ID tenant, Windows clients, GPU passthrough.
+- **Oscar:** Proxmox host and networks, firewall (OPNsense VM, [ADR 0005](adr/0005-opnsense-firewall.md)) and remote access, Active Directory, Entra ID tenant, Windows clients, GPU passthrough.
 - **Emmanuel:** patient portal (Django Ninja API, static SvelteKit front end, [ADR 0003](adr/0003-portal-architecture.md)) with Synthea data, Juice Shop, Terraform/Ansible, model server and proxy.
 - **Together:** Wazuh and Nessus Essentials.
 
@@ -93,6 +93,8 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), Oscar's confirmation of ADR 0004 (local checks), the firewall choice and how laptops reach the Proxmox web interface (see the [OPNsense runbook](runbooks/opnsense-vm.md#decisions-to-make-first)), and the next BSides LA date.
+Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), Oscar's confirmation of ADR 0004 (local checks), whether Site 1 has a public IPv4 address (needed before remote access moves to OpenVPN, [ADR 0006](adr/0006-remote-access.md)), and the next BSides LA date.
 
 Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.
+
+Decided 2026-12-02: OPNsense is the lab firewall ([ADR 0005](adr/0005-opnsense-firewall.md)), and remote access uses Tailscale on OPNsense first, then OpenVPN with TOTP ([ADR 0006](adr/0006-remote-access.md)).

@@ -1,18 +1,20 @@
 # Build the OPNsense firewall VM
 
-As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. No run of these steps in the lab is recorded as of 2026-12-01.
+As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. No run of these steps in the lab is recorded as of 2026-12-02. The firewall choice and laptop access were settled on 2026-12-02.
 
 The network layout below is a proposal. Emmanuel and Oscar have not agreed to it yet; change this file if they pick differently.
+
+Since November 25, 2026, the host has been at Site 1, so `vmbr0` and "the site network" below mean the Site 1 home network. Run these steps from a laptop at Site 1. Remote access from Site 2 comes afterwards, in the [Tailscale runbook](tailscale-remote-access.md).
 
 ## Decisions to make first
 
 | Decision | Proposed | Alternative |
 |---|---|---|
-| Which firewall | OPNsense, which these steps assume. Free, with no trial limits | FortiGate VM trial, also in the plan. Then this runbook doesn't apply. Record the choice as an ADR |
-| How laptops reach the Proxmox web interface | Not settled. The plan puts it on the management network, but the host's address is on the site network (`vmbr0`), and these steps reach it there over SSH | Keep it on the site network and limit the web interface and SSH to the two laptops, or move it behind a VPN or jump host on the management network |
+| Which firewall | **Decided:** OPNsense ([ADR 0005](../adr/0005-opnsense-firewall.md)) | FortiGate VM trial, not chosen |
+| How laptops reach the Proxmox web interface | **Decided:** Tailscale on OPNsense, routing only the management network, from either site ([ADR 0006](../adr/0006-remote-access.md)). OpenVPN with TOTP replaces it later | A jump host, or limiting the site-network address to the two laptops, not chosen. The host keeps its address on `vmbr0`; whether to limit its web interface and SSH there is still open |
 | How to separate lab networks | One Proxmox bridge per network, with no physical port. Isolation is easy to see and explain | One VLAN-aware bridge with tags. More realistic trunking practice, more to get wrong |
-| Where the OPNsense web interface lives | A small management bridge that only OPNsense and the Proxmox host sit on, reached through an SSH tunnel | A firewall rule on the WAN side for the two laptops. Lighter, but it exposes the interface on the site network |
-| Address ranges | `10.10.0.0/16`, one `/24` per network, as long as it doesn't overlap the site network. Check again if the machine moves | Any private range that doesn't overlap |
+| Where the OPNsense web interface lives | A small management bridge that only OPNsense and the Proxmox host sit on, reached through an SSH tunnel at first and through Tailscale once it is set up | A firewall rule on the WAN side for the two laptops. Lighter, but it exposes the interface on the site network |
+| Address ranges | `10.10.0.0/16`, one `/24` per network, as long as it overlaps neither the Site 1 home network nor Site 2's, since laptops at Site 2 route `10.10.1.0/24` through Tailscale. Check again if the machine moves | Any private range that doesn't overlap |
 
 The steps assume the proposed layout:
 

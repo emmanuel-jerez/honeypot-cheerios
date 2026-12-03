@@ -4,7 +4,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-01: behind schedule.** The plan puts this week in Week 3, but the last recorded work is Week 1. Build status below is as recorded on November 18: Proxmox VE is installed on the shared workstation and on the network at its current site, with no lab networks or VMs yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
+**As of 2026-12-02: behind schedule.** The plan puts this week in Week 3, but the last recorded work is Week 1. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25, with no lab networks or VMs yet. On December 2 we picked OPNsense as the firewall and Tailscale for remote access from Site 2. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
@@ -38,13 +38,15 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 **Done**
 
 - [x] Proxmox VE 9.2 installed on a 256 GB NVMe SSD and fully updated on November 18 (Emmanuel and Oscar). The first drive was faulty; the install succeeded on its replacement
-- [x] Host connected by cable to the network at its current site, with an address from DHCP
+- [x] Host connected by cable to its site network, with an address from DHCP. It moved to Site 1 on November 25
+- [x] Firewall and remote access decided on December 2 (Emmanuel and Oscar): OPNsense as the firewall ([ADR 0005](docs/adr/0005-opnsense-firewall.md)), and Tailscale on OPNsense for reaching the management network from Site 2, moving to OpenVPN with two-factor login later ([ADR 0006](docs/adr/0006-remote-access.md))
 - [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
 - [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
 
 **Still open**
 
-- [ ] Isolated lab networks and the firewall VM (Oscar)
+- [ ] Isolated lab networks and the OPNsense VM (Oscar)
+- [ ] Remote access through Tailscale, with MFA and its isolation tests ([runbook](docs/runbooks/tailscale-remote-access.md))
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints
@@ -96,15 +98,16 @@ gantt
 
 ## The lab
 
-One shared workstation runs Proxmox VE ([ADR 0001](docs/adr/0001-proxmox-ve-hypervisor.md)) and hosts every machine on separate virtual networks. The attacker network can reach targets only through the firewall, and the model server sits on its own network behind a login proxy.
+One shared workstation runs Proxmox VE ([ADR 0001](docs/adr/0001-proxmox-ve-hypervisor.md)) and hosts every machine on separate virtual networks. The workstation is at Site 1. Our laptops reach only the management network, from either site, through Tailscale on the OPNsense firewall ([ADR 0006](docs/adr/0006-remote-access.md)). The attacker network can reach targets only through the firewall, and the model server sits on its own network behind a login proxy.
 
 ```mermaid
 flowchart LR
-    laptops["Our laptops"] --> mgmt
+    laptops["Our laptops<br/>(Site 1 or Site 2)"] -- "Tailscale, with MFA" --> fw
 
-    subgraph host["Proxmox VE on the shared workstation"]
-        fw{{"Firewall<br/>(OPNsense or FortiGate)"}}
-        mgmt["Management<br/>Proxmox web UI"]
+    subgraph host["Proxmox VE on the shared workstation at Site 1"]
+        fw{{"Firewall<br/>(OPNsense)"}}
+        mgmt["Management<br/>Proxmox and OPNsense web UIs"]
+        fw --- mgmt
         subgraph servers["Servers"]
             dc["AD domain controller"]
             portal["Patient portal: Django Ninja API<br/>+ static SvelteKit + Postgres"]
@@ -168,7 +171,7 @@ Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstat
 | [docs/adr/](docs/adr/README.md) | Decision records |
 | [docs/hardware/](docs/hardware/lab-workstation.md) | Lab machine parts, without identifiers |
 | [scripts/](scripts/) and [.githooks/](.githooks/) | The local checks: `setup.sh` once per clone, then `check.sh`; the hooks run them ([ADR 0004](docs/adr/0004-local-checks.md)) |
-| [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions, starting with the OPNsense firewall VM |
+| [docs/runbooks/](docs/runbooks/opnsense-vm.md) | Step-by-step build instructions: the OPNsense firewall VM, then remote access through Tailscale |
 
 Lab code, detection rules, the portal, and write-ups will be added as the projects start.
 
