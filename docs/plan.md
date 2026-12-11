@@ -1,6 +1,6 @@
 # Project plan
 
-As of 2026-11-10; portal, checks, and open questions updated 2026-12-01; firewall, remote access, and the move to Site 1 updated 2026-12-02. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
+As of 2026-11-10; portal, checks, and open questions updated 2026-12-01; firewall, remote access, and the move to Site 1 updated 2026-12-02; open questions updated 2026-12-09. This is a proposal until Emmanuel and Oscar both agree to it. Dates assume kickoff this week and Week 1 starting Monday, November 16, 2026. If the start moves, shift every date by the same amount.
 
 This file is the project's source for the plan from here on.
 
@@ -93,7 +93,7 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), Oscar's confirmation of ADR 0004 (local checks), whether Site 1 has a public IPv4 address (needed before remote access moves to OpenVPN, [ADR 0006](adr/0006-remote-access.md)), and the next BSides LA date.
+Which weekend day is the second session, how to shift the schedule (Checkpoint 1 was due November 29 and has no recorded sign-off), a RAM upgrade and lab budget (the workstation has 16 GB; the full lab needs about 25–40 GB), whether the workstation owner still needs to agree to erase its original two drives (neither was connected as of November 18), Oscar's confirmation of ADR 0004 (local checks), Emmanuel's confirmation of the lab network layout Oscar chose on 2026-12-08 (one bridge per network, the OPNsense web interface only on the management bridge, and `10.10.0.0/16`, [runbook](runbooks/opnsense-vm.md)), whether Site 1 has a public IPv4 address (needed before remote access moves to OpenVPN, [ADR 0006](adr/0006-remote-access.md)), and the next BSides LA date.
 
 Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.
 

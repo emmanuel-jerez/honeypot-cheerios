@@ -4,7 +4,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-02: behind schedule.** The plan puts this week in Week 3, but the last recorded work is Week 1. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25, with no lab networks or VMs yet. On December 2 we picked OPNsense as the firewall and Tailscale for remote access from Site 2. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
+**As of 2026-12-09: behind schedule.** The plan puts this week in Week 4, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built and updated, and both laptops reach the management network through Tailscale; its isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
@@ -42,11 +42,15 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Firewall and remote access decided on December 2 (Emmanuel and Oscar): OPNsense as the firewall ([ADR 0005](docs/adr/0005-opnsense-firewall.md)), and Tailscale on OPNsense for reaching the management network from Site 2, moving to OpenVPN with two-factor login later ([ADR 0006](docs/adr/0006-remote-access.md))
 - [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
 - [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
+- [x] Lab bridges created and IPv6 turned off on the host, December 8 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 1)
+- [x] OPNsense VM built, updated to 26.7.11, and hardened, December 8–9 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) steps 2–6)
+- [x] Tailscale on OPNsense set up, December 9 (Oscar; each of us joined our own laptop): grants policy, device approval, only the management network routed, its own interface and rules, and both laptops connected ([runbook](docs/runbooks/tailscale-remote-access.md) steps 1–3)
 
 **Still open**
 
-- [ ] Isolated lab networks and the OPNsense VM (Oscar)
-- [ ] Remote access through Tailscale, with MFA and its isolation tests ([runbook](docs/runbooks/tailscale-remote-access.md))
+- [ ] Remote access isolation tests from Site 2 ([runbook](docs/runbooks/tailscale-remote-access.md) step 4). Working, not yet proven
+- [ ] Lab networks on OPNsense with the home-network block rules, then a snapshot, config backup, and isolation tests ([runbook](docs/runbooks/opnsense-vm.md) steps 7–8) (Oscar)
+- [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 
 ### Checkpoints
