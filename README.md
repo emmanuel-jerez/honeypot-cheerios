@@ -4,7 +4,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-09: behind schedule.** The plan puts this week in Week 4, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built and updated, and both laptops reach the management network through Tailscale; its isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
+**As of 2026-12-10: behind schedule.** The plan puts this week in Week 4, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built and updated, and both laptops reach the management network through Tailscale; its isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
@@ -49,7 +49,8 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 **Still open**
 
 - [ ] Remote access isolation tests from Site 2 ([runbook](docs/runbooks/tailscale-remote-access.md) step 4). Working, not yet proven
-- [ ] Lab networks on OPNsense with the home-network block rules, then a snapshot, config backup, and isolation tests ([runbook](docs/runbooks/opnsense-vm.md) steps 7–8) (Oscar)
+- [ ] Check the home-network block rule on each of the four lab networks (Oscar, Tuesday, December 15). The interfaces and the `SITE1_HOME` alias exist; the rules are unverified. Then the lab isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) steps 7–8). The snapshot and encrypted config backup are done
+- [ ] Emmanuel confirms MFA is on for his Tailscale sign-in account. Oscar's is on
 - [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
 - [ ] Portal skeleton, Django then SvelteKit, with Synthea data (Emmanuel)
 

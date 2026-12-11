@@ -12,8 +12,8 @@ As of 2026-12-09. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documenta
 | 4. Install | ✅ 2026-12-08. ZFS, one disk |
 | 5. Interfaces at the console | ✅ 2026-12-08. LAN `10.10.1.1/24`; WAN got an address from the site router |
 | 6. First login and hardening | ✅ 2026-12-09. Updated to 26.7.11, IPv6 set to None on WAN and LAN, offloading confirmed off, guest agent installed and reporting to Proxmox |
-| 7. Lab networks and home-network block rules | ⬜ Not started. Skipped on 2026-12-09 to set up remote access first; the lab networks have no machines yet |
-| 8. Snapshot, backup, isolation tests | ⬜ Not recorded |
+| 7. Lab networks and home-network block rules | 🟨 Partly. As of 2026-12-10 the four lab interfaces (SERVERS, CLINIC, AI, ATTACKER) and the `SITE1_HOME` alias exist. Not yet checked: that each lab interface has the Block rule to `SITE1_HOME` at the top, its address and `/24` mask, and IPv6 set to None. To do on Tuesday, December 15, before any VM joins a lab network |
+| 8. Snapshot, backup, isolation tests | 🟨 Partly. Oscar took a Proxmox snapshot on 2026-12-09, before the Tailscale setup. Oscar downloaded the OPNsense config backup and stores it encrypted, outside Git. The isolation tests need a test VM and are not done |
 
 Since November 25, 2026, the host has been at Site 1, so `vmbr0` and "the site network" below mean the Site 1 home network. Run these steps from a laptop at Site 1. Remote access from Site 2 comes afterwards, in the [Tailscale runbook](tailscale-remote-access.md).
 

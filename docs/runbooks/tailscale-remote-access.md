@@ -8,7 +8,7 @@ This gives both laptops, from Site 1 or Site 2, access to the lab's management n
 
 | Step | Status |
 |---|---|
-| Before you start | ⚠️ OPNsense was built through step 6 of its runbook. Its step 7 (lab networks) and step 8 (isolation tests) were skipped on 2026-12-09 to set up remote access first, while the lab networks are empty. Come back to them. MFA on both sign-in accounts still needs to be confirmed in writing here |
+| Before you start | ⚠️ OPNsense was built through step 6 of its runbook. Its step 7 (lab networks) is partly done and its step 8 isolation tests are not, while the lab networks are empty. Come back to them. MFA: confirmed on for Oscar's sign-in account on 2026-12-10; Emmanuel's still to confirm. A Proxmox snapshot of OPNsense was taken before this setup |
 | 1. Tailnet and policy | ✅ 2026-12-09. Device approval on; the grants policy below saved, and its preview showed only the three allowed ports |
 | 2. Tailscale on OPNsense | ✅ 2026-12-09. Joined with a single-use tagged key; only `10.10.1.0/24` advertised and approved; tagged `tag:lab-router` |
 | 3. Interface, rules, laptops | ✅ 2026-12-09. TAILSCALE interface and four rules in place. Both laptops joined, approved, and reached the management network |
