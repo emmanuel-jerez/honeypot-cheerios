@@ -8,3 +8,5 @@ One record per decision: its date, context, the options that lost and why, and w
 | [0002](0002-local-models-only.md) | Local models only for AI features | Accepted (recorded 2026-11-18) | 2026-11-10 |
 | [0003](0003-portal-architecture.md) | Patient portal: Django Ninja API with a static SvelteKit front end | Accepted 2026-12-01 | 2026-12-01 |
 | [0004](0004-local-checks.md) | Local checks and a deploy recheck instead of hosted CI | Accepted 2026-12-01 by Emmanuel; Oscar to confirm | 2026-12-01 |
+| [0005](0005-opnsense-firewall.md) | OPNsense as the lab firewall | Accepted 2026-12-02 | 2026-12-02 |
+| [0006](0006-remote-access.md) | Remote access: Tailscale now, OpenVPN with TOTP later | Accepted 2026-12-02 | 2026-12-02 |

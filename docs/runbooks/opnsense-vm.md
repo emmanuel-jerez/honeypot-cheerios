@@ -1,20 +1,33 @@
 # Build the OPNsense firewall VM
 
-As of 2026-11-18. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation. Oscar owns this build. No run of these steps in the lab is recorded as of 2026-12-01.
+As of 2026-12-09. Checked against the OPNsense 26.7 and Proxmox VE 9.2 documentation, and run in the lab through step 6 on 2026-12-08 and 2026-12-09. Oscar owns this build. The firewall choice and laptop access were settled on 2026-12-02. The network layout was chosen on 2026-12-08 by Oscar and still needs Emmanuel to confirm. Steps 1 to 6 were run by Oscar.
 
-The network layout below is a proposal. Emmanuel and Oscar have not agreed to it yet; change this file if they pick differently.
+## Progress
+
+| Step | Status |
+|---|---|
+| 1. Bridges and host IPv6 | ✅ 2026-12-08. Five bridges created; `ip -6 addr` printed nothing after IPv6 was turned off |
+| 2. Installer verified | ✅ 2026-12-08. Checksum and signature checks passed |
+| 3. VM created | ✅ 2026-12-08 |
+| 4. Install | ✅ 2026-12-08. ZFS, one disk |
+| 5. Interfaces at the console | ✅ 2026-12-08. LAN `10.10.1.1/24`; WAN got an address from the site router |
+| 6. First login and hardening | ✅ 2026-12-09. Updated to 26.7.11, IPv6 set to None on WAN and LAN, offloading confirmed off, guest agent installed and reporting to Proxmox |
+| 7. Lab networks and home-network block rules | 🟨 Partly. As of 2026-12-10 the four lab interfaces (SERVERS, CLINIC, AI, ATTACKER) and the `SITE1_HOME` alias exist. Not yet checked: that each lab interface has the Block rule to `SITE1_HOME` at the top, its address and `/24` mask, and IPv6 set to None. To do on Tuesday, December 15, before any VM joins a lab network |
+| 8. Snapshot, backup, isolation tests | 🟨 Partly. Oscar took a Proxmox snapshot on 2026-12-09, before the Tailscale setup. Oscar downloaded the OPNsense config backup and stores it encrypted, outside Git. The isolation tests need a test VM and are not done |
+
+Since November 25, 2026, the host has been at Site 1, so `vmbr0` and "the site network" below mean the Site 1 home network. Run these steps from a laptop at Site 1. Remote access from Site 2 comes afterwards, in the [Tailscale runbook](tailscale-remote-access.md).
 
 ## Decisions to make first
 
 | Decision | Proposed | Alternative |
 |---|---|---|
-| Which firewall | OPNsense, which these steps assume. Free, with no trial limits | FortiGate VM trial, also in the plan. Then this runbook doesn't apply. Record the choice as an ADR |
-| How laptops reach the Proxmox web interface | Not settled. The plan puts it on the management network, but the host's address is on the site network (`vmbr0`), and these steps reach it there over SSH | Keep it on the site network and limit the web interface and SSH to the two laptops, or move it behind a VPN or jump host on the management network |
-| How to separate lab networks | One Proxmox bridge per network, with no physical port. Isolation is easy to see and explain | One VLAN-aware bridge with tags. More realistic trunking practice, more to get wrong |
-| Where the OPNsense web interface lives | A small management bridge that only OPNsense and the Proxmox host sit on, reached through an SSH tunnel | A firewall rule on the WAN side for the two laptops. Lighter, but it exposes the interface on the site network |
-| Address ranges | `10.10.0.0/16`, one `/24` per network, as long as it doesn't overlap the site network. Check again if the machine moves | Any private range that doesn't overlap |
+| Which firewall | **Decided:** OPNsense ([ADR 0005](../adr/0005-opnsense-firewall.md)) | FortiGate VM trial, not chosen |
+| How laptops reach the Proxmox web interface | **Decided:** Tailscale on OPNsense, routing only the management network, from either site ([ADR 0006](../adr/0006-remote-access.md)). OpenVPN with TOTP replaces it later | A jump host, or limiting the site-network address to the two laptops, not chosen. The host keeps its address on `vmbr0`; whether to limit its web interface and SSH there is still open |
+| How to separate lab networks | **Chosen 2026-12-08 by Oscar, waiting for Emmanuel:** one Proxmox bridge per network, with no physical port. Isolation is easy to see and explain | One VLAN-aware bridge with tags, not chosen for now. More realistic trunking practice, more to get wrong. We have a small 5-port smart switch, so this stays an option for when a physical device needs to join a lab network |
+| Where the OPNsense web interface lives | **Chosen 2026-12-08 by Oscar, waiting for Emmanuel:** only on the management bridge `vmbr1`, which only OPNsense and the Proxmox host sit on. Reached through an SSH tunnel at first and through Tailscale once it is set up | A firewall rule on the WAN side for the two laptops, not chosen. Lighter, but it exposes the interface on the site network |
+| Address ranges | **Chosen 2026-12-08 by Oscar, waiting for Emmanuel:** `10.10.0.0/16`, one `/24` per network. Checked that day: it overlaps neither the Site 1 home network nor Site 2's, which matters because laptops at Site 2 route `10.10.1.0/24` through Tailscale. Check again if the machine moves or either home network changes | Any private range that doesn't overlap |
 
-The steps assume the proposed layout:
+The steps use this layout:
 
 | VM NIC | Bridge | OPNsense role | Subnet |
 |---|---|---|---|
@@ -93,7 +106,7 @@ Before starting the VM, go to Hardware → Add → Network Device and add net1 t
 Log in as `root` and use the console menu:
 
 1. Option **1**, Assign interfaces: no VLANs, LAN = `vtnet0`, WAN = `vtnet1`. Skip the optional ones for now.
-2. Option **2**, Set interface IP: LAN to `10.10.1.1/24`, with no DHCP server on it. Answer no to IPv6, including the WAN tracking question, whose default is yes.
+2. Option **2**, Set interface IP: LAN to `10.10.1.1/24`, with no DHCP server on it. Answer no to IPv6, including the WAN tracking question, whose default is yes. Answer no to reverting to HTTP. Answer yes to generating a new self-signed web GUI certificate, so it matches the new LAN address, and no to restoring web GUI access defaults, which a fresh install already has.
 
 WAN should show an address from the site router.
 
@@ -105,11 +118,23 @@ From a laptop, open a tunnel through the Proxmox host and browse to `https://loc
 ssh -L 8443:10.10.1.1:443 root@<proxmox-host-address>
 ```
 
-1. Finish the setup wizard. On the LAN page, untick the DHCP server option: it is on by default and would turn DHCP back on.
+The login name is `root`. If the SSH command says the address is already in use, an earlier tunnel is still open: use that window, close it, or pick another local port such as 8444. The tunnel ends at the Proxmox host, so it survives OPNsense reboots.
+
+1. Finish the setup wizard. On the LAN page, untick the DHCP server option: it is on by default and would turn DHCP back on. On the **Deployment type** page, leave every option unticked. **Automatic DHCP/DNS registration** needs the DHCP server, so with it ticked the wizard won't continue.
 2. Interfaces → WAN and Interfaces → LAN: set the IPv6 configuration type to **None** on both. The lab uses only IPv4.
-3. System → Firmware → Updates: update to the latest 26.7.x. The installer image is older than the current release.
-4. Interfaces → Settings: confirm all hardware offloading is disabled. OPNsense's documentation requires this on virtual machines.
-5. System → Firmware → Plugins: tick the community plugins box and install `os-qemu-guest-agent`, so Proxmox can shut the VM down cleanly.
+3. System → Firmware → Updates: update to the latest 26.7.x. The installer image is older than the current release. A patch notice such as "26.7.11" means an update is available, not installed; click Update and wait for the reboot. Status should then show the full patch version. Plugins refuse to install until this is done.
+4. Interfaces → Settings: confirm all hardware offloading is disabled. In 26.7 the boxes read "Disable hardware checksum offload", "Disable hardware TCP segmentation offload", and "Disable hardware large receive offload"; all three must be ticked. OPNsense's documentation requires this on virtual machines.
+5. System → Firmware → Plugins: tick the community plugins box and install `os-qemu-guest-agent`, so Proxmox can shut the VM down cleanly. Reboot OPNsense afterwards; the VM's Summary in Proxmox shows its addresses once the agent is running.
+
+### If the root password is lost
+
+Anyone at the console can reset it, which is why the console must stay reachable only from management.
+
+1. Reboot the VM from Proxmox and watch its Console. At the boot menu, press **2** (Boot Single User), then Enter for `/bin/sh`.
+2. Make the disk writable: `zfs set readonly=off zroot`, `mount -u /`, `zfs mount -a`. Run `zpool list` first if the pool might not be named `zroot`.
+3. Run `/usr/local/sbin/opnsense-shell password`, set the new password, then `reboot`.
+
+This was used once on 2026-12-09.
 
 ## 7. Add the lab networks
 
@@ -117,7 +142,9 @@ For each of `vtnet2` to `vtnet5`: Interfaces → Assignments → add it, then en
 
 New interfaces start with no rules, so everything arriving on them is blocked. Which networks may talk to each other is the next design step.
 
-One rule is required from the start: on every lab interface, a block rule for the site network as destination goes above any allow rule. Without it, a lab machine with internet access, Kali included, can reach devices outside the lab, which breaks the first safety rule in [AGENTS.md](../../AGENTS.md).
+Set **IPv6 Configuration Type** to None on each, and check that the subnet dropdown says `24`; it defaults to `32`.
+
+One rule is required from the start: on every lab interface, a block rule for the site network as destination goes above any allow rule. Create a Network(s) alias for the site network, such as `SITE1_HOME`, under Firewall → Aliases, so the range lives in OPNsense and not in this repo. In 26.7, rules are created on a single Firewall → Rules page with an interface selector: Action Block, Version IPv4+IPv6, Destination the alias, Log ticked. Without it, a lab machine with internet access, Kali included, can reach devices outside the lab, which breaks the first safety rule in [AGENTS.md](../../AGENTS.md).
 
 Give the attacker network no internet access at all, because the same rule covers internet hosts. If Kali needs updates, allow it briefly, run no attack tools meanwhile, and remove the rule afterwards.
 
