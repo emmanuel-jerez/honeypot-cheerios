@@ -83,8 +83,13 @@ rm "$repo/config.py"
 printf 'token = "%s"\n' "$(fake_token)" >"$repo/leak.txt"
 printf 'import subprocess\n\n\ndef run(cmd):\n    return subprocess.call(cmd, shell=True)\n' >"$repo/unsafe.py"
 printf 'if then\n' >"$repo/scripts/broken.sh"
-expect "check reports broken shell, an untracked secret, and unsafe code" 1 "check failed: shell syntax, secret scan (gitleaks), code scan (Semgrep)" scripts/check.sh
+# A Django warning alone (admin.W411: the admin needs the request context
+# processor) fails the check; makemigrations would only print it.
+cp "$repo/portal/backend/config/settings.py" "$work/settings.py.orig"
+sed -i '/"django.template.context_processors.request",/d' "$repo/portal/backend/config/settings.py"
+expect "check reports broken shell, an untracked secret, unsafe code, and a Django warning" 1 "check failed: shell syntax, secret scan (gitleaks), code scan (Semgrep), Django checks" scripts/check.sh
 rm "$repo/leak.txt" "$repo/unsafe.py" "$repo/scripts/broken.sh"
+cp "$work/settings.py.orig" "$repo/portal/backend/config/settings.py"
 
 # Odd names and folders other tools skip by default are still checked: a file
 # named like an option, and code under tests/, which Semgrep would skip on its own.
@@ -109,6 +114,26 @@ secret_tip=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" checkout --quiet -b clean "$baseline"
 expect "pre-push refuses a secret in the pushed branch's history" 1 "likely secret in the history being pushed" bash -c "$(declare -f push_line); zero=$zero; push_line $secret_tip | .githooks/pre-push"
 
+# The backend's checks each catch their own kind of mistake: a type error, a
+# weak hash, a model change without a migration, and a failing test.
+backend="$repo/portal/backend"
+cp "$backend/accounts/models.py" "$work/models.py.orig"
+printf 'def broken() -> int:\n    return "not an int"\n' >"$backend/accounts/planted_types.py"
+printf 'import hashlib\n\n\ndef digest(data: bytes) -> str:\n    return hashlib.md5(data).hexdigest()\n' >"$backend/accounts/planted_security.py"
+printf '    nickname = models.CharField(max_length=10, default="")\n' >>"$backend/accounts/models.py"
+printf 'def test_planted() -> None:\n    assert 1 == 2\n' >"$backend/tests/test_planted.py"
+expect "check reports a type error, a weak hash, a missing migration, and a failing test" 1 \
+  "Python types (mypy)|Python security (Bandit)|Django checks|Python tests (pytest)" scripts/check.sh
+rm "$backend/accounts/planted_types.py" "$backend/accounts/planted_security.py" "$backend/tests/test_planted.py"
+cp "$work/models.py.orig" "$backend/accounts/models.py"
+
+# A version changed in pyproject.toml without relocking fails, rather than
+# passing on the old locked version.
+cp "$backend/pyproject.toml" "$work/pyproject.toml.orig"
+sed -i 's/"django==6.1.3"/"django==6.1.2"/' "$backend/pyproject.toml"
+expect "check refuses a lockfile that no longer matches pyproject.toml" 1 "Python lockfile (uv) failed" scripts/check.sh
+cp "$work/pyproject.toml.orig" "$backend/pyproject.toml"
+
 # Run from a hook, this script must leave the real repository alone. Point Git's
 # variables at a decoy repository and check that it gets no commit and no staged file.
 decoy="$work/decoy"
@@ -130,7 +155,7 @@ git -C "$repo" reset --quiet
 git -C "$repo" mv .githooks/pre-push moved-pre-push
 expect "pre-commit reruns the guard tests when a file moves out of .githooks/" 1 "guard tests ran" .githooks/pre-commit
 git -C "$repo" reset --quiet
-for path in "scripts/café.sh" ".gitleaks.toml" ".gitleaksignore" "app/.semgrepignore" "app/.gitignore"; do
+for path in "scripts/café.sh" ".gitleaks.toml" ".gitleaksignore" "app/.semgrepignore" "app/.gitignore" "portal/backend/pyproject.toml"; do
   mkdir -p "$repo/$(dirname -- "$path")"
   printf '# test\n' >"$repo/$path"
   git -C "$repo" add -- "$path"
