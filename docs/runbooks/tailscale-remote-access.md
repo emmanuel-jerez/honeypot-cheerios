@@ -1,6 +1,6 @@
 # Remote access with Tailscale on OPNsense
 
-As of 2026-12-09. Checked against the Tailscale and OPNsense documentation, and run in the lab on 2026-12-09 through step 3. Both laptops reach the management network. Step 4, the isolation tests, has not been run, so this setup is working but not yet proven. Oscar set up the tailnet, policy, and OPNsense side; each of us joined our own laptop. The decision and its reasons are in [ADR 0006](../adr/0006-remote-access.md).
+As of 2026-12-15. Checked against the Tailscale and OPNsense documentation, and run in the lab on 2026-12-09 through step 3. Step 4 (isolation tests) passed from Site 2 on Emmanuel's laptop on 2026-12-15. Oscar set up the tailnet, policy, and OPNsense side; each of us joined our own laptop. The decision and its reasons are in [ADR 0006](../adr/0006-remote-access.md).
 
 This gives both laptops, from Site 1 or Site 2, access to the lab's management network (`10.10.1.0/24`) and nothing else. It is the first stage; OpenVPN with TOTP replaces it later.
 
@@ -8,11 +8,11 @@ This gives both laptops, from Site 1 or Site 2, access to the lab's management n
 
 | Step | Status |
 |---|---|
-| Before you start | ⚠️ OPNsense was built through step 6 of its runbook. Its step 7 (lab networks) is partly done and its step 8 isolation tests are not, while the lab networks are empty. Come back to them. MFA: confirmed on for Oscar's sign-in account on 2026-12-10 and Emmanuel's on 2026-12-15. A Proxmox snapshot of OPNsense was taken before this setup |
+| Before you start | ✅ OPNsense built through step 7 (lab networks and `SITE1_HOME` block rules verified 2026-12-15); step 8 lab VM isolation tests still open while lab networks are empty. MFA confirmed on for Oscar's sign-in account on 2026-12-10 and Emmanuel's on 2026-12-15. Fresh Proxmox snapshot of OPNsense saved 2026-12-15 |
 | 1. Tailnet and policy | ✅ 2026-12-09. Device approval on; the grants policy below saved, and its preview showed only the three allowed ports |
 | 2. Tailscale on OPNsense | ✅ 2026-12-09. Joined with a single-use tagged key; only `10.10.1.0/24` advertised and approved; tagged `tag:lab-router` |
 | 3. Interface, rules, laptops | ✅ 2026-12-09. TAILSCALE interface and four rules in place. Both laptops joined, approved, and reached the management network |
-| 4. Prove it | ⬜ Not run. Nothing here counts as tested until these results are recorded |
+| 4. Prove it | ✅ 2026-12-15. Passed from Site 2 on Emmanuel's laptop (Emmanuel ran all allow/block, `nmap`, IPv4/IPv6, and Tailscale-off checks; Oscar monitored OPNsense and Tailscale at Site 1) |
 
 ## Before you start
 
