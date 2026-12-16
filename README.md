@@ -4,17 +4,17 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-15: behind schedule.** The plan puts this week in Week 5, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built, updated, and has all four lab interfaces configured with `SITE1_HOME` block rules. Both laptops reach the management network through Tailscale, and remote-access isolation passed from Site 2; the lab VM isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
+**As of 2026-12-15: on the shifted schedule (Option A).** Week 1 is wrapping up this week (Dec 14–20) before the Dec 21–Jan 3 holiday break, with Week 2 starting January 4 and publishing on March 21, 2027. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25 and has been upgraded to 32 GB of RAM. The OPNsense firewall VM is built, updated, and has all four lab interfaces configured with `SITE1_HOME` block rules. Both laptops reach the management network through Tailscale, and remote-access isolation passed from Site 2; the lab VM isolation tests haven't been run yet. The lab networks have no machines yet.
 
 | | |
 |---|---|
-| **Phase** | Lab build (Week 1 work still open) |
-| **Next checkpoint** | 0, Kickoff: was due Nov 15, not signed off. Checkpoint 1 was due Nov 29 |
-| **Sessions** | Every Tuesday, plus one weekend day (Friday, Saturday, or Sunday, not picked yet) |
+| **Phase** | Lab build (Week 1 wrap-up, Dec 14–20) |
+| **Next checkpoint** | 0, Kickoff: Dec 20, 2026 (9 of 10 done). Checkpoint 1: Jan 10, 2027 |
+| **Sessions** | Every Tuesday and Wednesday, 2-hour sessions around 3:30–4:30 PM |
 | **Repo** | Private, with access for Emmanuel and Oscar only; revisit before publishing in Week 12 |
-| **Biggest risk** | The lab machine has 16 GB of RAM; the full lab needs about 25–40 GB |
+| **Biggest risk** | Storage is tight on the current 256 GB NVMe until the internal 500 GB SATA SSD is installed |
 
-### Checkpoint 0: 7 of 11 done
+### Checkpoint 0: 9 of 10 done
 
 **Done**
 
@@ -22,18 +22,17 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Twelve-week plan drafted ([docs/plan.md](docs/plan.md))
 - [x] ADR 0001 (Proxmox VE) and ADR 0002 (local models only) written by Emmanuel
 - [x] Lab machine inventoried: it has a GPU with 8 GB of video memory
-- [x] Weekly sessions set: Tuesdays plus one weekend day
+- [x] Weekly sessions set: Tuesdays and Wednesdays, 2-hour sessions around 3:30–4:30 PM
 - [x] Repo visibility set: private
 - [x] Oscar confirmed ADR 0001 and ADR 0002
+- [x] RAM upgraded to 32 GB; storage plan set (internal 500 GB SATA SSD for VMs, plus an external drive for ISOs/backups)
+- [x] Original two drives settled: no additional drives are being wiped
 
 **Still open**
 
-- [ ] Pick the weekend session day
-- [ ] Decide on a RAM upgrade and the lab budget
-- [ ] Settle whether the machine's owner still needs to agree to erase the original two drives (neither was connected as of November 18)
-- [ ] Both agree to the full plan
+- [ ] Both agree to the full shifted plan
 
-### Week 1 (Nov 16–22): lab build
+### Week 1 (Nov 16–Dec 20): lab build
 
 **Done**
 
@@ -56,53 +55,54 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [ ] Create Oscar's own Proxmox Linux account (`sudo`) and add his SSH public key to Proxmox (Oscar), then grant Proxmox web GUI access (`@pam`) and disable SSH password authentication
 - [ ] Lab VM isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) step 8)
 - [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
+- [ ] Get and install an internal 500 GB SATA SSD for the server's VM disks (Oscar)
 - [ ] Portal: SvelteKit skeleton and Synthea data (Emmanuel)
 
 ### Checkpoints
 
 | # | Checkpoint | Date | Status |
 |---|---|---|---|
-| 0 | Kickoff | Nov 15, 2026 | 🔴 Overdue, 7 of 11 done |
-| 1 | Lab baseline | Nov 29, 2026 | 🔴 Overdue |
-| 2 | Foundations (projects 1–2) | Dec 20, 2026 | ⚪ Not started |
-| 3 | Attack and identity (projects 3–4) | Jan 24, 2027 | ⚪ Not started |
-| 4 | Agent and resilience (projects 5–6) | Feb 14, 2027 | ⚪ Not started |
-| 5 | Published | Feb 21, 2027 | ⚪ Not started |
+| 0 | Kickoff | Dec 20, 2026 | 🟡 In progress, 9 of 10 done |
+| 1 | Lab baseline | Jan 10, 2027 | ⚪ Not started |
+| 2 | Foundations (projects 1–2) | Jan 31, 2027 | ⚪ Not started |
+| 3 | Attack and identity (projects 3–4) | Feb 21, 2027 | ⚪ Not started |
+| 4 | Agent and resilience (projects 5–6) | Mar 14, 2027 | ⚪ Not started |
+| 5 | Published | Mar 21, 2027 | ⚪ Not started |
 
 What each checkpoint requires is in [docs/plan.md](docs/plan.md#checkpoints).
 
 ## Timeline
 
-A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). Both charts show the original dates, which have slipped, and the HTML chart counts checkpoints as passed by date, not by sign-off. GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
+A detailed, interactive Gantt chart with every task and owner is in [docs/schedule.html](docs/schedule.html). Both charts show the shifted schedule (Option A, updated December 15), and the HTML chart counts checkpoints as passed by date, not by sign-off. GitHub shows HTML files as source code, so download the file and open it in a browser. The overview:
 
 ```mermaid
 gantt
-    title Honeypot Cheerios, November 2026 to February 2027
+    title Honeypot Cheerios, November 2026 to March 2027
     dateFormat YYYY-MM-DD
     axisFormat %b %d
     todayMarker on
 
     section Setup
-    Kickoff (Week 0)                    :active, w0, 2026-11-10, 2026-11-16
-    Lab build (Weeks 1–2)               :lab, 2026-11-16, 2026-11-30
+    Kickoff & Week 1 lab build          :active, w1, 2026-11-10, 2026-12-21
+    Holiday break                       :done, brk, 2026-12-21, 2027-01-04
+    Lab build (Week 2)                  :lab, 2027-01-04, 2027-01-11
 
     section Projects
-    1 Vulnerability management          :p1, 2026-11-30, 2026-12-21
-    2 Logging and detection             :p2, 2026-11-30, 2026-12-21
-    Holiday break                       :done, brk, 2026-12-21, 2027-01-04
-    3 Purple team                       :p3, 2027-01-04, 2027-01-18
-    4 Identity and access               :p4, 2027-01-11, 2027-01-25
-    5 AI helpdesk agent                 :p5, 2027-01-25, 2027-02-08
-    6 HIPAA and ransomware tabletop     :p6, 2027-02-01, 2027-02-15
-    Publish write-ups                   :pub, 2027-02-15, 2027-02-22
+    1 Vulnerability management          :p1, 2027-01-11, 2027-02-01
+    2 Logging and detection             :p2, 2027-01-11, 2027-02-01
+    3 Purple team                       :p3, 2027-02-01, 2027-02-15
+    4 Identity and access               :p4, 2027-02-08, 2027-02-22
+    5 AI helpdesk agent                 :p5, 2027-02-22, 2027-03-08
+    6 HIPAA and ransomware tabletop     :p6, 2027-03-01, 2027-03-15
+    Publish write-ups                   :pub, 2027-03-15, 2027-03-22
 
     section Checkpoints
-    0 Kickoff                           :milestone, 2026-11-15, 0d
-    1 Lab baseline                      :milestone, 2026-11-29, 0d
-    2 Foundations                       :milestone, 2026-12-20, 0d
-    3 Attack and identity               :milestone, 2027-01-24, 0d
-    4 Agent and resilience              :milestone, 2027-02-14, 0d
-    5 Published                         :milestone, 2027-02-21, 0d
+    0 Kickoff                           :milestone, 2026-12-20, 0d
+    1 Lab baseline                      :milestone, 2027-01-10, 0d
+    2 Foundations                       :milestone, 2027-01-31, 0d
+    3 Attack and identity               :milestone, 2027-02-21, 0d
+    4 Agent and resilience              :milestone, 2027-03-14, 0d
+    5 Published                         :milestone, 2027-03-21, 0d
 ```
 
 ## The lab
@@ -147,8 +147,8 @@ Part models are in [docs/hardware/lab-workstation.md](docs/hardware/lab-workstat
 |---|---|---|
 | CPU | AMD Ryzen 7 3700X, 8 cores / 16 threads | ✅ Yes |
 | GPU | NVIDIA RTX 3070, 8 GB video memory | ✅ For models up to about 8 billion parameters |
-| RAM | 16 GB, with 2 of 4 slots free | ❌ Needs 32–64 GB to run the whole lab at once |
-| Storage | One 256 GB NVMe SSD: about 141 GB for VM disks and 59 GB free for ISO images and backups | ⚠️ Tight for the whole lab. The 1 TB NVMe and 500 GB USB SSD from the first inventory are not connected |
+| RAM | 32 GB | ✅ Enough for the full lab |
+| Storage | One 256 GB NVMe SSD (~141 GB for VM disks, ~59 GB free for ISOs/backups). Adding an internal 500 GB SATA SSD for all VMs, plus an external drive for additional storage (ISOs/backups) | ⚠️ Tight until the 500 GB SATA SSD is installed. No original drives are being wiped |
 | Network | Wired gigabit port, connected at 1 Gbit/s | ✅ Yes. Wi-Fi is off; Proxmox can't bridge over it |
 
 ## Who does what
