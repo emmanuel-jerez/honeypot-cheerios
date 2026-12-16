@@ -1,6 +1,6 @@
 # 0004. Local checks and a deploy recheck instead of hosted CI
 
-- Status: Accepted 2026-12-01 by Emmanuel. Oscar to confirm, because it changes Checkpoint 1 and needs the hooks on both machines
+- Status: Accepted (2026-12-01 Emmanuel; confirmed 2026-12-15 Oscar, with hooks and checks set up in Ubuntu via WSL 2)
 - Date: 2026-12-01
 
 ## Context
