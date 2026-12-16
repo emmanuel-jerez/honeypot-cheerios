@@ -92,10 +92,10 @@ If a phase slips, move later weeks back instead of skipping a checkpoint. More t
 
 ## Open questions
 
-Emmanuel's confirmation of the lab network layout Oscar chose on 2026-12-08 (one bridge per network, the OPNsense web interface only on the management bridge, and `10.10.0.0/16`, [runbook](runbooks/opnsense-vm.md)), both agreeing on the shifted schedule (Option A, drafted 2026-12-15), whether Site 1 has a public IPv4 address (needed before remote access moves to OpenVPN, [ADR 0006](adr/0006-remote-access.md)), and the next BSides LA date.
+Both agreeing on the shifted schedule (Option A, drafted 2026-12-15), whether Site 1 has a public IPv4 address (needed before remote access moves to OpenVPN, [ADR 0006](adr/0006-remote-access.md)), and the next BSides LA date.
 
 Decided 2026-11-10: the repo stays private, with access for Emmanuel and Oscar only. Revisit before publishing in Week 12.
 
 Decided 2026-12-02: OPNsense is the lab firewall ([ADR 0005](adr/0005-opnsense-firewall.md)), and remote access uses Tailscale on OPNsense first, then OpenVPN with TOTP ([ADR 0006](adr/0006-remote-access.md)).
 
-Decided 2026-12-15: weekly sessions are Tuesdays and Wednesdays (2 hours, typically around 3:30–4:30 PM); workstation upgraded to 32 GB RAM; adding an internal 500 GB SATA SSD for all VMs plus an external drive for ISOs/backups; no original drives are being wiped.
+Decided 2026-12-15: weekly sessions are Tuesdays and Wednesdays (2 hours, typically around 3:30–4:30 PM); workstation upgraded to 32 GB RAM; adding an internal 500 GB SATA SSD for all VMs plus an external drive for ISOs/backups; no original drives are being wiped; Emmanuel confirmed the lab network layout Oscar chose on 2026-12-08 (one bridge per network, OPNsense web UI only on `vmbr1`, `10.10.0.0/16`, [runbook](runbooks/opnsense-vm.md)).
