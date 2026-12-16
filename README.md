@@ -49,9 +49,11 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] MFA confirmed on both Tailscale sign-in accounts: Oscar's on December 10, Emmanuel's on December 15
 - [x] `SITE1_HOME` alias and home-network block rules added on all four lab interfaces (`SERVERS`, `CLINIC`, `AI`, `ATTACKER`), with `/24` masks and IPv6 `None` verified, December 15 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 7). Fresh Proxmox snapshot and encrypted OPNsense config backup saved
 - [x] Remote access isolation tests passed from Site 2 on Emmanuel's laptop, December 15 (Emmanuel ran the tests from Site 2; Oscar monitored OPNsense and Tailscale at Site 1) ([runbook](docs/runbooks/tailscale-remote-access.md) step 4)
+- [x] Separate Proxmox host Linux account (`emmanuel`, with `sudo`) created with Emmanuel's Mac SSH public key, December 15 (Oscar installed `sudo`, created the account, and added the key; Emmanuel verified SSH login over Tailscale from Site 2 and updated his password). Proxmox web GUI access (`emmanuel@pam`) and disabling SSH password authentication are still pending
 
 **Still open**
 
+- [ ] Create Oscar's own Proxmox Linux account (`sudo`) and add his SSH public key to Proxmox (Oscar), then grant Proxmox web GUI access (`@pam`) and disable SSH password authentication
 - [ ] Lab VM isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) step 8)
 - [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
 - [ ] Portal: SvelteKit skeleton and Synthea data (Emmanuel)

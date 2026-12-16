@@ -12,7 +12,7 @@ This gives both laptops, from Site 1 or Site 2, access to the lab's management n
 | 1. Tailnet and policy | ✅ 2026-12-09. Device approval on; the grants policy below saved, and its preview showed only the three allowed ports |
 | 2. Tailscale on OPNsense | ✅ 2026-12-09. Joined with a single-use tagged key; only `10.10.1.0/24` advertised and approved; tagged `tag:lab-router` |
 | 3. Interface, rules, laptops | ✅ 2026-12-09. TAILSCALE interface and four rules in place. Both laptops joined, approved, and reached the management network |
-| 4. Prove it | ✅ 2026-12-15. Passed from Site 2 on Emmanuel's laptop (Emmanuel ran all allow/block, `nmap`, IPv4/IPv6, and Tailscale-off checks; Oscar monitored OPNsense and Tailscale at Site 1) |
+| 4. Prove it | ✅ 2026-12-15. Passed from Site 2 on Emmanuel's laptop (Emmanuel ran all allow/block, `nmap`, IPv4/IPv6, and Tailscale-off checks; Oscar monitored OPNsense and Tailscale at Site 1). Oscar also created a separate `emmanuel` Linux account with `sudo` and Emmanuel's Mac SSH public key on Proxmox; Emmanuel verified SSH login over Tailscale and updated his password |
 
 ## Before you start
 
@@ -107,7 +107,7 @@ Port tests: `nc -zv -G 3 <address> <port>` on macOS, `nc -zv -w 3 <address> <por
 
 **Must work:**
 - `https://10.10.1.1` (OPNsense) and `https://10.10.1.2:8006` (Proxmox).
-- `ssh root@10.10.1.2`.
+- `ssh <user>@10.10.1.2` (use each admin's own Linux account with SSH key auth rather than sharing `root`).
 
 **Must fail:**
 - The Site 1 router's internal address on ports 443 and 80, another device on the Site 1 home network, and the OPNsense WAN address.
