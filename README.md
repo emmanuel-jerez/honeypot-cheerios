@@ -46,12 +46,12 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Lab bridges created and IPv6 turned off on the host, December 8 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 1)
 - [x] OPNsense VM built, updated to 26.7.11, and hardened, December 8–9 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) steps 2–6)
 - [x] Tailscale on OPNsense set up, December 9 (Oscar; each of us joined our own laptop): grants policy, device approval, only the management network routed, its own interface and rules, and both laptops connected ([runbook](docs/runbooks/tailscale-remote-access.md) steps 1–3)
+- [x] MFA confirmed on both Tailscale sign-in accounts: Oscar's on December 10, Emmanuel's on December 15
 
 **Still open**
 
 - [ ] Remote access isolation tests from Site 2 ([runbook](docs/runbooks/tailscale-remote-access.md) step 4). Working, not yet proven
 - [ ] Check the home-network block rule on each of the four lab networks (Oscar, Tuesday, December 15). The interfaces and the `SITE1_HOME` alias exist; the rules are unverified. Then the lab isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) steps 7–8). The snapshot and encrypted config backup are done
-- [ ] Emmanuel confirms MFA is on for his Tailscale sign-in account. Oscar's is on
 - [ ] Confirm the lab network layout chosen on December 8: bridges, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16`. Oscar chose it; Emmanuel still needs to agree
 - [ ] Portal: SvelteKit skeleton and Synthea data (Emmanuel)
 
