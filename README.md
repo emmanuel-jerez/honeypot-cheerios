@@ -4,7 +4,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-10: behind schedule.** The plan puts this week in Week 4, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built and updated, and both laptops reach the management network through Tailscale; its isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
+**As of 2026-12-15: behind schedule.** The plan puts this week in Week 4, but the work is still Week 1's. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25. The OPNsense firewall VM is built and updated, and both laptops reach the management network through Tailscale; its isolation tests haven't been run yet. The lab networks have no machines yet. The dates below have not been moved; Emmanuel and Oscar need to agree on new ones.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Firewall and remote access decided on December 2 (Emmanuel and Oscar): OPNsense as the firewall ([ADR 0005](docs/adr/0005-opnsense-firewall.md)), and Tailscale on OPNsense for reaching the management network from Site 2, moving to OpenVPN with two-factor login later ([ADR 0006](docs/adr/0006-remote-access.md))
 - [x] Package updates switched from the enterprise repository to the no-subscription repository. Proxmox VE is free to run without a subscription, but a new install points at the enterprise repository, which needs a paid key, so updates fail until this is changed. The no-subscription packages get less testing, which is fine for a lab
 - [x] Portal backend skeleton: Django 6.1 and Ninja on Python 3.15, Postgres 18, login required by default (Emmanuel). See [portal/backend](portal/backend/README.md)
-- [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar still has to confirm [ADR 0004](docs/adr/0004-local-checks.md)
+- [x] Local checks and Git hooks, with gitleaks and Semgrep (Emmanuel). Each clone runs `scripts/setup.sh` once. Oscar confirmed [ADR 0004](docs/adr/0004-local-checks.md) on December 15 and set up the hooks and checks on his workstation (Ubuntu 26.04 via WSL 2 with Docker Engine)
 - [x] Lab bridges created and IPv6 turned off on the host, December 8 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 1)
 - [x] OPNsense VM built, updated to 26.7.11, and hardened, December 8–9 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) steps 2–6)
 - [x] Tailscale on OPNsense set up, December 9 (Oscar; each of us joined our own laptop): grants policy, device approval, only the management network routed, its own interface and rules, and both laptops connected ([runbook](docs/runbooks/tailscale-remote-access.md) steps 1–3)
