@@ -161,7 +161,7 @@
 <body>
 <main>
   <h1>Honeypot Cheerios schedule</h1>
-  <p class="lede">Six security projects in a mock clinic lab, from kickoff on November 10, 2026 to publishing on February 21, 2027. Build sessions are every Tuesday, plus one weekend day still to be picked. This is a proposal until Emmanuel and Oscar both agree to it. Source: <code>docs/plan.md</code>.</p>
+  <p class="lede">Six security projects in a mock clinic lab, from kickoff on November 10, 2026 to publishing on March 21, 2027 (shifted schedule, Option A). Build sessions are every Tuesday and Wednesday (2 hours, around 3:30–4:30 PM). This is a proposal until Emmanuel and Oscar both agree to it. Source: <code>docs/plan.md</code>.</p>
 
   <div class="stats" id="stats"></div>
 
@@ -184,64 +184,63 @@
     <div class="tablewrap"><table id="table"></table></div>
   </details>
 
-  <p class="note">Hover over or tab to any bar for details. Dates assume Week 1 starts Monday, November 16, 2026. If the start moves, every date shifts by the same amount.</p>
+  <p class="note">Hover over or tab to any bar for details. Dates reflect the shifted schedule (Option A, updated December 15, 2026), keeping the Dec 21–Jan 3 holiday break and running Week 2 through Week 12 from January 4 to March 21, 2027.</p>
 </main>
 <div id="tip" role="tooltip"></div>
 
 <script>
 // ---- Data, from docs/plan.md ----
 const WEEKS = [
-  ["W0", "Kickoff", "2026-11-10", "2026-11-15"],
-  ["W1", "Nov 16", "2026-11-16", "2026-11-22"],
-  ["W2", "Nov 23", "2026-11-23", "2026-11-29"],
-  ["W3", "Nov 30", "2026-11-30", "2026-12-06"],
-  ["W4", "Dec 7", "2026-12-07", "2026-12-13"],
-  ["W5", "Dec 14", "2026-12-14", "2026-12-20"],
+  ["W0–1", "Nov 10", "2026-11-10", "2026-12-20"],
   ["Break", "Dec 21", "2026-12-21", "2027-01-03"],
-  ["W6", "Jan 4", "2027-01-04", "2027-01-10"],
-  ["W7", "Jan 11", "2027-01-11", "2027-01-17"],
-  ["W8", "Jan 18", "2027-01-18", "2027-01-24"],
-  ["W9", "Jan 25", "2027-01-25", "2027-01-31"],
-  ["W10", "Feb 1", "2027-02-01", "2027-02-07"],
-  ["W11", "Feb 8", "2027-02-08", "2027-02-14"],
-  ["W12", "Feb 15", "2027-02-15", "2027-02-21"],
+  ["W2", "Jan 4", "2027-01-04", "2027-01-10"],
+  ["W3", "Jan 11", "2027-01-11", "2027-01-17"],
+  ["W4", "Jan 18", "2027-01-18", "2027-01-24"],
+  ["W5", "Jan 25", "2027-01-25", "2027-01-31"],
+  ["W6", "Feb 1", "2027-02-01", "2027-02-07"],
+  ["W7", "Feb 8", "2027-02-08", "2027-02-14"],
+  ["W8", "Feb 15", "2027-02-15", "2027-02-21"],
+  ["W9", "Feb 22", "2027-02-22", "2027-02-28"],
+  ["W10", "Mar 1", "2027-03-01", "2027-03-07"],
+  ["W11", "Mar 8", "2027-03-08", "2027-03-14"],
+  ["W12", "Mar 15", "2027-03-15", "2027-03-21"],
 ];
 
 // [phase, owner, task, start, end (inclusive)]
 const TASKS = [
-  ["Week 0: Kickoff", "together", "Agree on scope, time, hardware", "2026-11-10", "2026-11-15"],
-  ["Lab build", "oscar", "Proxmox, isolated networks, firewall VM", "2026-11-16", "2026-11-22"],
-  ["Lab build", "emmanuel", "Local checks with secret scanning; portal skeleton", "2026-11-16", "2026-11-22"],
-  ["Lab build", "oscar", "Domain controller, Windows client, Entra ID, GPU", "2026-11-23", "2026-11-29"],
-  ["Lab build", "emmanuel", "Juice Shop, Terraform/Ansible, model server and proxy", "2026-11-23", "2026-11-29"],
-  ["Lab build", "together", "Wazuh and Nessus; clean snapshot", "2026-11-23", "2026-11-29"],
-  ["1. Vulnerability management", "oscar", "Nessus scans, patching, fix deadlines", "2026-11-30", "2026-12-20"],
-  ["1. Vulnerability management", "emmanuel", "Code scanning; findings dashboard with model explanations", "2026-11-30", "2026-12-20"],
-  ["2. Logging and detection", "oscar", "Firewall and Windows logs; ATT&CK detection rules", "2026-11-30", "2026-12-20"],
-  ["2. Logging and detection", "emmanuel", "Portal security events; Slack alerts with triage notes", "2026-11-30", "2026-12-20"],
-  ["2. Logging and detection", "together", "Draft write-ups 1 and 2", "2026-12-14", "2026-12-20"],
-  ["3. Purple team", "oscar", "Harden, attack, then fix Active Directory", "2027-01-04", "2027-01-17"],
-  ["3. Purple team", "emmanuel", "Attack and fix the portal, Juice Shop, model API", "2027-01-04", "2027-01-17"],
-  ["3. Purple team", "together", "Check what Wazuh caught; draft write-up 3", "2027-01-04", "2027-01-17"],
-  ["4. Identity and access", "oscar", "Joiner/mover/leaver, conditional access, MFA", "2027-01-11", "2027-01-24"],
-  ["4. Identity and access", "emmanuel", "Graph report; portal login through Entra ID", "2027-01-18", "2027-01-24"],
-  ["4. Identity and access", "together", "Draft write-up 4", "2027-01-18", "2027-01-24"],
-  ["5. AI helpdesk agent", "oscar", "Agent permission policy", "2027-01-25", "2027-01-31"],
-  ["5. AI helpdesk agent", "emmanuel", "Build the agent, then red-team it", "2027-01-25", "2027-02-07"],
-  ["5. AI helpdesk agent", "together", "Review first runs; draft write-up 5", "2027-01-25", "2027-02-07"],
-  ["6. HIPAA and ransomware", "oscar", "HIPAA risk assessment; backup restore test", "2027-02-01", "2027-02-14"],
-  ["6. HIPAA and ransomware", "emmanuel", "Threat model, deploy check, ASVS review", "2027-02-08", "2027-02-14"],
-  ["6. HIPAA and ransomware", "together", "Ransomware tabletop; draft write-up 6", "2027-02-08", "2027-02-14"],
-  ["Publish", "together", "Finish write-ups, clean repo, propose a talk", "2027-02-15", "2027-02-21"],
+  ["Weeks 0–1: Kickoff & Lab", "together", "Agree on scope, time, hardware, shifted schedule", "2026-11-10", "2026-12-20"],
+  ["Lab build", "oscar", "Proxmox, isolated networks, firewall VM, 500 GB SATA SSD", "2026-11-16", "2026-12-20"],
+  ["Lab build", "emmanuel", "Local checks with secret scanning; portal skeleton", "2026-11-16", "2026-12-20"],
+  ["Lab build", "oscar", "Domain controller, Windows client, Entra ID, GPU", "2027-01-04", "2027-01-10"],
+  ["Lab build", "emmanuel", "Juice Shop, Terraform/Ansible, model server and proxy", "2027-01-04", "2027-01-10"],
+  ["Lab build", "together", "Wazuh and Nessus; clean snapshot", "2027-01-04", "2027-01-10"],
+  ["1. Vulnerability management", "oscar", "Nessus scans, patching, fix deadlines", "2027-01-11", "2027-01-31"],
+  ["1. Vulnerability management", "emmanuel", "Code scanning; findings dashboard with model explanations", "2027-01-11", "2027-01-31"],
+  ["2. Logging and detection", "oscar", "Firewall and Windows logs; ATT&CK detection rules", "2027-01-11", "2027-01-31"],
+  ["2. Logging and detection", "emmanuel", "Portal security events; Slack alerts with triage notes", "2027-01-11", "2027-01-31"],
+  ["2. Logging and detection", "together", "Draft write-ups 1 and 2", "2027-01-25", "2027-01-31"],
+  ["3. Purple team", "oscar", "Harden, attack, then fix Active Directory", "2027-02-01", "2027-02-14"],
+  ["3. Purple team", "emmanuel", "Attack and fix the portal, Juice Shop, model API", "2027-02-01", "2027-02-14"],
+  ["3. Purple team", "together", "Check what Wazuh caught; draft write-up 3", "2027-02-01", "2027-02-14"],
+  ["4. Identity and access", "oscar", "Joiner/mover/leaver, conditional access, MFA", "2027-02-08", "2027-02-21"],
+  ["4. Identity and access", "emmanuel", "Graph report; portal login through Entra ID", "2027-02-15", "2027-02-21"],
+  ["4. Identity and access", "together", "Draft write-up 4", "2027-02-15", "2027-02-21"],
+  ["5. AI helpdesk agent", "oscar", "Agent permission policy", "2027-02-22", "2027-02-28"],
+  ["5. AI helpdesk agent", "emmanuel", "Build the agent, then red-team it", "2027-02-22", "2027-03-07"],
+  ["5. AI helpdesk agent", "together", "Review first runs; draft write-up 5", "2027-02-22", "2027-03-07"],
+  ["6. HIPAA and ransomware", "oscar", "HIPAA risk assessment; backup restore test", "2027-03-01", "2027-03-14"],
+  ["6. HIPAA and ransomware", "emmanuel", "Threat model, deploy check, ASVS review", "2027-03-08", "2027-03-14"],
+  ["6. HIPAA and ransomware", "together", "Ransomware tabletop; draft write-up 6", "2027-03-08", "2027-03-14"],
+  ["Publish", "together", "Finish write-ups, clean repo, propose a talk", "2027-03-15", "2027-03-21"],
 ];
 
 const CHECKPOINTS = [
-  ["0", "Kickoff", "2026-11-15", "Both agree on scope, weekly time, hardware, and repo visibility"],
-  ["1", "Lab baseline", "2026-11-29", "Isolated networks; local checks pass; model server only through the proxy; clean snapshot"],
-  ["2", "Foundations", "2026-12-20", "A rescan shows fixes; a test alert reaches Slack; write-ups 1–2 drafted"],
-  ["3", "Attack and identity", "2027-01-24", "Purple-team findings fixed or tracked; identity report runs; write-ups 3–4 drafted"],
-  ["4", "Agent and resilience", "2027-02-14", "Agent red-team report; backup restored; tabletop run; write-ups 5–6 drafted"],
-  ["5", "Published", "2027-02-21", "Write-ups and repo in their agreed final state"],
+  ["0", "Kickoff", "2026-12-20", "Both agree on scope, weekly time, hardware, and repo visibility"],
+  ["1", "Lab baseline", "2027-01-10", "Isolated networks; local checks pass; model server only through the proxy; clean snapshot"],
+  ["2", "Foundations", "2027-01-31", "A rescan shows fixes; a test alert reaches Slack; write-ups 1–2 drafted"],
+  ["3", "Attack and identity", "2027-02-21", "Purple-team findings fixed or tracked; identity report runs; write-ups 3–4 drafted"],
+  ["4", "Agent and resilience", "2027-03-14", "Agent red-team report; backup restored; tabletop run; write-ups 5–6 drafted"],
+  ["5", "Published", "2027-03-21", "Write-ups and repo in their agreed final state"],
 ];
 
 const OWNER = { oscar: "Oscar", emmanuel: "Emmanuel", together: "Together" };
