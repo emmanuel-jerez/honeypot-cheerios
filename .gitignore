@@ -8,6 +8,7 @@ secrets/
 *.p12
 *.pfx
 *.kdbx
+*.keyx
 
 # Agent settings that are personal to one machine
 .claude/settings.local.json
