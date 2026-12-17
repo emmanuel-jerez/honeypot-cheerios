@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 source scripts/lib.sh
 
-if [ "$(uname -s)" != Linux ] || ! grep -qi '^ID=ubuntu' /etc/os-release 2>/dev/null; then
-  echo "setup: this project develops on Ubuntu only." >&2
+if [ "$(uname -s)" != Linux ] || ! grep -qiE '^(ID=ubuntu|ID_LIKE=.*ubuntu)' /etc/os-release 2>/dev/null; then
+  echo "setup: this project develops on Ubuntu (or Ubuntu-based distros) only." >&2
   exit 1
 fi
 
