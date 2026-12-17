@@ -4,7 +4,7 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 
 ## Project status
 
-**As of 2026-12-15: on the shifted schedule (Option A).** Week 1 is wrapping up this week (Dec 14–20) before the Dec 21–Jan 3 holiday break, with Week 2 starting January 4 and publishing on March 21, 2027. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25 and has been upgraded to 32 GB of RAM. The OPNsense firewall VM is built, updated, and has all four lab interfaces configured with `SITE1_HOME` block rules. Both laptops reach the management network through Tailscale, and remote-access isolation passed from Site 2; the lab VM isolation tests haven't been run yet. The lab networks have no machines yet.
+**As of 2026-12-16: on the shifted schedule (Option A).** Week 1 is wrapping up this week (Dec 14–20) before the Dec 21–Jan 3 holiday break, with Week 2 starting January 4 and publishing on March 21, 2027. Proxmox VE is installed on the shared workstation, which moved to Site 1 on November 25 and has been upgraded to 32 GB of RAM. The OPNsense firewall VM is built, updated, and has all four lab interfaces configured with `SITE1_HOME` block rules. Both laptops reach the management network through Tailscale, remote-access isolation passed from Site 2, and lab VM isolation tests passed across all four lab networks over IPv4 and IPv6. The lab networks have no permanent machines yet.
 
 | | |
 |---|---|
@@ -50,12 +50,12 @@ A shared cybersecurity lab by Emmanuel Jerez and Oscar Calderon. We build a smal
 - [x] Remote access isolation tests passed from Site 2 on Emmanuel's laptop, December 15 (Emmanuel ran the tests from Site 2; Oscar monitored OPNsense and Tailscale at Site 1) ([runbook](docs/runbooks/tailscale-remote-access.md) step 4)
 - [x] Separate Proxmox host Linux account (`emmanuel`, with `sudo`) created with Emmanuel's Mac SSH public key, December 15 (Oscar installed `sudo`, created the account, and added the key; Emmanuel verified SSH login over Tailscale from Site 2 and updated his password). Proxmox web GUI access (`emmanuel@pam`) and disabling SSH password authentication are still pending
 - [x] Lab network layout confirmed by Emmanuel, December 15: one bridge per network, the OPNsense web interface only on `vmbr1`, and `10.10.0.0/16` (chosen by Oscar on December 8)
+- [x] Lab VM isolation tests passed across all four lab bridges (`vmbr10`, `vmbr20`, `vmbr30`, `vmbr40`) over IPv4 and IPv6 using a throwaway Alpine Linux test VM, December 16 (Oscar) ([runbook](docs/runbooks/opnsense-vm.md) step 8)
 
 **Still open**
 
 - [ ] Create Oscar's own Proxmox Linux account (`sudo`) and add his SSH public key to Proxmox (Oscar), then grant Proxmox web GUI access (`@pam`) and disable SSH password authentication
 - [ ] Back up the Proxmox VE host configuration and keep an off-host backup for it (Oscar)
-- [ ] Lab VM isolation tests with a test VM ([runbook](docs/runbooks/opnsense-vm.md) step 8)
 - [ ] Get and install an internal 500 GB SATA SSD for the server's VM disks (Oscar)
 - [ ] Portal: SvelteKit skeleton and Synthea data (Emmanuel)
 
